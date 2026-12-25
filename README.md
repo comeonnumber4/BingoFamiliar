@@ -5,8 +5,8 @@ Bingo de 90 bolas para jugar en familia. Cada persona entra desde su móvil u or
 ## Jugar
 1. Una persona pulsa **Jugar en familia** y **Crear sala**.
 2. Comparte el enlace o el código de cinco cifras (hasta 20 personas por sala).
-3. Cada persona elige en su pantalla cuántos cartones juega, de 1 a 4. Puede cambiarlo antes de cada partida.
-4. Quien creó la sala ajusta el ritmo, la modalidad y los premios, y empieza la partida.
+3. Cada persona elige en su pantalla cuántos cartones juega, de 1 a 4. Puede cambiarlo antes de cada partida. También puede elegir hasta 6 números por cartón, pedirlos nuevos o quedarse con los mismos.
+4. Quien creó la sala ajusta el ritmo, la modalidad y los premios, y empieza la partida cuando todos han dado su OK.
 
 Quien crea la sala lleva el bombo: su pantalla debe seguir abierta. Puede pasárselo a otra persona desde la sala o desde el Panel, sin cortar la partida.
 
@@ -27,7 +27,7 @@ Settings → Pages → Deploy from a branch → `main`, carpeta `/ (root)`.
 
 ## Archivos
 - `motor.js`: reglas, sin pantalla ni red.
-- `frases.js`: la frase de cada número; se puede editar a mano.
+- `frases.js`: las frases de cada número y las que pueden soltar los jugadores; se puede editar a mano.
 - `locutor.js`: guion de la presentación, los cantos y el cierre.
 - `red.js`: salas. Usa el servidor público de PeerJS (`0.peerjs.com`) para reenviar los mensajes. Con `?senal=wss://tu-servidor` se puede usar otro.
 - `juego.js`, `estilo.css`: pantallas.

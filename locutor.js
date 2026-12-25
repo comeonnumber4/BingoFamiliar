@@ -1,4 +1,4 @@
-// Guion del locutor. Las frases que empiezan por * son picantes: solo salen si quien crea la sala lo elige.
+// Guion del locutor.
 const Locutor={
  // Primera partida de la sala
  inicio:[
@@ -8,18 +8,30 @@ const Locutor={
  previa:[
   '¡Hagan juego, señores! Aquí no se devuelve el dinero ni se admiten reclamaciones al árbitro.',
   '¡Atención, cazadores de números! El que cante bingo primero se lleva la gloria (y el postre).',
-  '*Recordad que el «¡bingo!» se grita, no se susurra con timidez.',
+  'Recordad que el «¡bingo!» se grita, no se susurra con timidez.',
   'Afilen los lápices y calienten las muñecas, que hoy los cartones van a sudar.',
   'Si se os cae una ficha, no vale inventarse el número que faltaba.',
-  '*Si vais a hacer trampas, hacedlo con estilo para que no se note en la foto.',
+  'Si vais a hacer trampas, hacedlo con estilo para que no se note en la foto.',
   'Quien no tenga cartón que se vaya preparando para hacer el café de la siguiente ronda.',
   'Vamos a calentar motores: si sale el 90, todos saludamos al abuelo.',
-  '*Prometo cantar claro, salvo cuando me dé la risa.',
-  'Hoy la suerte está repartida... pero a unos les ha tocado más que a otros.'],
+  'Prometo cantar claro, salvo cuando me dé la risa.',
+  'Hoy la suerte está repartida... pero a unos les ha tocado más que a otros.',
+  '¡Oído al parche, que empieza el bingo!',
+  '¡Que la suerte os acompañe!',
+  '¡Bola que sale, bola que vale!',
+  '¡Señoras y señores, hagan sus rezos!',
+  '¡Silencio, que aquí se está jugando el futuro!',
+  '¡La suerte está echada y el bombo en marcha!'],
+ // Cuando a alguien le falta un número para el bingo, en la mitad de los avisos
+ tension:['¡Atención, que hay gente a falta de una!','¡Se masca la tensión!','¡Vamos para bingo!'],
+ // Lo primero que se oye cuando alguien canta línea o bingo
+ canto:'¡Ain! ¡Ain! ¡Ain!',
  revisa:{
   linea:'¡Alto el bombo! Tenemos línea cantada. Un momento de silencio dramático mientras revisamos esos números…',
   bingo:'¡Y se acabó el suspense! ¡Tenemos BINGO! Que levante la mano el ganador para la revisión oficial…',
+  bingo2:'¡Tenemos bingo, no borren los cartones!',
   var:'¡Cuidado, que aquí hay VAR! Comprobamos la última bola antes de celebrar…'},
+ falsa:'¡Falsa alarma, seguimos jugando!',
  confirma:{
   linea:'Línea válida y aplauso para el valiente. Guardamos el momento, pero la partida sigue viva: ¡a por el cartón entero!',
   bingo:'¡Cartón cantado y revisado! Enhorabuena al campeón de esta ronda. Los demás, no os preocupéis: la revancha está a un bombo de distancia.'},
@@ -27,5 +39,7 @@ const Locutor={
  // Lo que se tarda en leer un texto en voz alta, en milisegundos
  dura:t=>600+t.length*72+(t.match(/[.!?…]+(\s|$)/g)||[]).length*300,
  // n: turno de la frase. La primera partida usa la bienvenida
- antes(ronda,n,picantes){const l=ronda===1?this.inicio:this.previa.filter(t=>picantes||t[0]!=='*');return l[n%l.length].replace('*','')}};
+ antes(ronda,n){const l=ronda===1?this.inicio:this.previa;return l[n%l.length]},
+ // n: turno más bola, igual en todas las pantallas
+ anima(n){return n%2?'':this.tension[n/2%this.tension.length]}};
 if(typeof module!=='undefined')module.exports=Locutor;
