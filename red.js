@@ -29,37 +29,45 @@ function linea(o,{alAbrir,alLlegar,alCambiar,ocupado}){
   cierra(){vivo=false;clearTimeout(espera);clearInterval(pulso);document.removeEventListener('visibilitychange',vuelve);removeEventListener('online',vuelve);const w=ws;ws=null;abierto=false;setTimeout(()=>{try{w?.close()}catch{}},300)}}}
 
 // Anfitrión: manda a cada persona su vista completa, así que un mensaje perdido se arregla con el siguiente
-function anfitrion(o,{vista,entra,orden,cambio}){
- const gente=new Map();let firma='';
- const L=linea(o,{alCambiar:cambio,alAbrir(){o.usada=true;cambio();todos()},ocupado(){if(!o.usada){o.cod=codigo();o.id=PRE+o.cod}},
+function anfitrion(o,{vista,entra,orden,cambio,desplazado}){
+ const gente=new Map();let firma='',cesion=null,ocup=0;
+ const L=linea(o,{alCambiar:cambio,alAbrir(){o.usada=true;delete o.antes;ocup=0;cambio();todos()},ocupado(){if(!o.usada){o.cod=codigo();o.id=PRE+o.cod}
+   // Otra persona lleva ya el bombo de esta sala
+   else if(o.antes&&++ocup>7)desplazado(o.antes)},
   alLlegar(src,x){
    if(!src.startsWith(o.id+'-')||x.t!=='g')return;
    let g=gente.get(src);
+   if(cesion){if(x.toma&&src===cesion.pid)cesion.hecho();if(!g||x.adios||x.toma)return}else if(x.toma)return;
    if(x.adios){if(g){gente.delete(src);orden(src,{a:'sale'})}return}
-   if(!g){if(!entra(src,x.nombre))return L.envia(src,{t:'llena'});g={ack:o.acks?.[src]||0};gente.set(src,g);firma=''}
+   if(!g){if(x.tele?[...gente.values()].filter(g=>g.tele).length>4:!entra(src,x.nombre))return L.envia(src,{t:'llena'});g={tele:!!x.tele,ack:o.acks?.[src]||0};gente.set(src,g);firma=''}
    const antes=conectado(src);g.oido=Date.now();if(!antes)cambio();
-   for(const [n,m] of Array.isArray(x.q)?x.q.slice(0,20):[])if(n===g.ack+1&&m&&typeof m==='object'){g.ack=n;(o.acks||={})[src]=n;orden(src,m)}
-   if(x.v!==o.v)uno(src);else L.envia(src,{t:'p',ack:g.ack})}});
+   for(const [n,m] of Array.isArray(x.q)&&!cesion?x.q.slice(0,20):[])if(n===g.ack+1&&m&&typeof m==='object'){g.ack=n;(o.acks||={})[src]=n;orden(src,m)}
+   if(x.v!==o.v&&src!==cesion?.pid)uno(src);else L.envia(src,{t:'p',ack:g.ack})}});
  const conectado=pid=>Date.now()-(gente.get(pid)?.oido||0)<AUSENTE;
  const uno=pid=>L.envia(pid,{t:'e',v:o.v,ack:gente.get(pid)?.ack||0,e:vista(pid)});
  const todos=()=>{for(const p of gente.keys())if(conectado(p))uno(p)};
  return{conectado,estado:()=>L.abierto()?'junto':L.fallos()>2?'sinred':'conectando',
   publica(){o.v++;todos()},
+  // Pasar el bombo: se envía la partida entera hasta que la otra persona confirma que la tiene; entonces esta pantalla suelta la sala
+  cede(pid,d,hecho,falla){let n=0;const da=()=>{if(++n>8){clearInterval(rel);cesion=null;L.envia(pid,{t:'nobombo'});return falla()}L.envia(pid,{t:'bombo',d})},rel=setInterval(da,1200);
+   cesion={pid,hecho(){clearInterval(rel);for(let i=0;i<3;i++)L.envia(pid,{t:'ya'});L.cierra();setTimeout(hecho,350)}};da()},
+  suelta(){L.cierra()},
   echa(pid){L.envia(pid,{t:'fuera'});gente.delete(pid)},
   cierra(){for(const p of gente.keys())L.envia(p,{t:'cerrada'});L.cierra()}}}
 
 // Invitado: repite sus órdenes hasta que el anfitrión las confirma
-function invitado(o,{nombre,recibe,cambio,fin}){
- let oido=0,visto='';
- const di=()=>L.envia(o.par,{t:'g',v:o.v,nombre:nombre(),q:o.q});
+function invitado(o,{nombre,recibe,cambio,fin,hereda}){
+ let oido=0,visto='',carga=null;
+ const di=()=>L.envia(o.par,{t:'g',v:o.v,nombre:nombre(),q:o.q,...(o.tele?{tele:1}:{})}),toma=()=>L.envia(o.par,{t:'g',toma:1}),coge=()=>{const d=carga;carga=null;cierra();hereda(d)};
  const L=linea(o,{alAbrir:di,alCambiar:()=>avisa(),alLlegar(src,x){
   if(src!==o.par)return;
   if(x.t==='llena'||x.t==='fuera'||x.t==='cerrada'){cierra();return fin(x.t)}
-  oido=Date.now();if(Number.isInteger(x.ack))o.q=o.q.filter(([n])=>n>x.ack);
+  oido=Date.now();if(x.t==='bombo'){carga=x.d;return toma()}if(x.t==='ya'&&carga)return coge();if(x.t==='e'||x.t==='nobombo')carga=null;
+  if(Number.isInteger(x.ack))o.q=o.q.filter(([n])=>n>x.ack);
   if(x.t==='e'&&x.e){o.v=x.v;recibe(x.e)}avisa()}});
  const estado=()=>!L.abierto()?(L.fallos()>2?'sinred':'conectando'):!oido?'buscando':Date.now()-oido>AUSENTE?'ausente':'junto';
  function avisa(){const e=estado();if(e!==visto){visto=e;cambio()}}
- const reloj=setInterval(()=>{di();avisa()},LATIDO);
+ const reloj=setInterval(()=>{if(carga){if(Date.now()-oido>6000)return coge();toma()}di();avisa()},LATIDO);
  const cierra=()=>{clearInterval(reloj);L.cierra()};
  return{estado,cierra,manda(m){o.q.push([o.sig++,m]);di()},adios(){L.envia(o.par,{t:'g',adios:1});cierra()}}}
-return{sala,anfitrion,invitado}})();
+return{sala,anfitrion,invitado,clave}})();

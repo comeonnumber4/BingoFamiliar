@@ -5,14 +5,19 @@ Bingo de 90 bolas para jugar en familia. Cada persona entra desde su móvil u or
 ## Jugar
 1. Una persona pulsa **Jugar en familia** y **Crear sala**.
 2. Comparte el enlace o el código de cinco cifras (hasta 20 personas por sala).
-3. Elige cartones, ritmo y forma de marcar, y empieza la partida.
+3. Cada persona elige en su pantalla cuántos cartones juega, de 1 a 4. Puede cambiarlo antes de cada partida.
+4. Quien creó la sala ajusta el ritmo, la modalidad y los premios, y empieza la partida.
 
-Quien crea la sala lleva el bombo: su pantalla debe seguir abierta. Si alguien pierde la conexión o recarga, vuelve a su sitio con los mismos cartones.
+Quien crea la sala lleva el bombo: su pantalla debe seguir abierta. Puede pasárselo a otra persona desde la sala o desde el Panel, sin cortar la partida.
+
+Para ver la partida en una tele o un ordenador, abre el juego allí, pulsa **Jugar en familia**, escribe el código y elige **Ver la sala en una tele**. Al pulsar **Cerrar por hoy** sale la clasificación de la noche. Si alguien pierde la conexión o recarga, vuelve a su sitio con los mismos cartones.
 
 ## Reglas
 Cuatro modalidades: clásico, exprés (una figura), del revés (gana el último en tachar) e intercambio (los cartones cambian de manos tras la línea).
 
 En el clásico: cartones de 15 números (5 por fila), un premio de línea y otro de bingo por partida. Hay que cantar; si varias personas lo tienen, comparten el premio.
+
+Bote acumulado (clásico e intercambio): un 10 % de cada partida se guarda para quien cante bingo en la bola límite o antes. El límite depende de los cartones en juego y sube una bola por cada partida sin ganador. Al cerrar por hoy, lo que quede se devuelve. Se cambia o se quita en Ajustes.
 
 ## Instalar
 Abierto desde su página web, el menú ofrece instalarlo y queda con su icono en la pantalla de inicio. En iPhone: Safari → Compartir → «Añadir a pantalla de inicio».

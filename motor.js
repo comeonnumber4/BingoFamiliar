@@ -36,34 +36,50 @@ function premio(cartones,salidas,tipo,figura){const s=new Set(salidas);
 
 // Premios en céntimos. La línea se redondea a 50 céntimos si no se aleja más de un 5 % del bote de lo que toca,
 // y si no a 10, 5 o 1. El resto es para el bingo, así que siempre se reparte todo
-function reparte(precio,cartones,pct=25){const total=precio*cartones;if(!total)return null;const ideal=total*pct/100;
- for(const paso of [50,10,5,1]){const l=Math.round(ideal/paso)*paso;if(paso===1||(l>0&&l<total&&Math.abs(l-ideal)<=total*.05))return{total,linea:l,bingo:total-l}}}
+const redondea=(total,pct)=>{const ideal=total*pct/100;for(const paso of [50,10,5,1]){const l=Math.round(ideal/paso)*paso;if(paso===1||(l>0&&l<total&&Math.abs(l-ideal)<=total*.05))return l}};
+// guarda: porcentaje que se aparta del bingo para el bote acumulado
+function reparte(precio,cartones,pct=25,guarda=0){const total=precio*cartones;if(!total)return null;const linea=redondea(total,pct),hucha=guarda?redondea(total,guarda):0;return{total,linea,bingo:total-linea-hucha,...(hucha?{hucha}:{})}}
+// Bote acumulado: se lo lleva quien cante bingo en esta bola o antes. Con c cartones en juego la probabilidad ronda
+// una de cada cinco partidas, y el límite sube una bola por cada partida seguida en que nadie se lo lleva
+const limite=(c,racha=0)=>{for(let n=15;;n++){let p=1;for(let i=0;i<15;i++)p*=(n-i)/(90-i);if(1-(1-p)**c>=.2)return Math.min(90,n+racha)}};
+const acumulado=S=>S.bote?.limite&&S.n<=S.bote.limite?(S.hucha||0)+S.bote.hucha:0;
 // Lo que vale un premio: si nadie cantó línea, se suma al bingo
 const valor=(S,tipo)=>!S.bote?0:tipo==='linea'?S.bote.linea:S.bote.bingo+(S.linea?0:S.bote.linea);
 // Entre varios ganadores, los céntimos sueltos son para quien cantó antes
 const partes=(v,n)=>Array.from({length:n},(_,i)=>Math.floor(v/n)+(i<v%n?1:0));
-function cuentas(S){if(!S.bote)return;for(const j of S.jug)j.saldo=(j.saldo||0)-S.bote.precio*j.cartones.length;
- for(const t of ['linea','bingo'])if(S[t])partes(valor(S,t),S[t].length).forEach((v,i)=>{S[t][i].gana=v;const j=jugador(S,S[t][i].pid);if(j)j.saldo+=v})}
+function cuentas(S){if(!S.bote)return;for(const j of S.jug)j.saldo=(j.saldo||0)-S.bote.precio*(j.paga??j.cartones.length);
+ for(const t of ['linea','bingo'])if(S[t])partes(valor(S,t),S[t].length).forEach((v,i)=>{S[t][i].gana=v;const j=jugador(S,S[t][i].pid);if(j)j.saldo+=v});
+ if(!S.bote.hucha)return;const van=S.jug.reduce((t,j)=>t+(j.paga||0),0),cae=acumulado(S);S.hucha=(S.hucha||0)+S.bote.hucha;
+ for(const j of S.jug)j.puesto=(j.puesto||0)+S.bote.hucha*(j.paga||0)/van;
+ if(!cae){S.racha=(S.racha||0)+1;return}
+ partes(cae,S.bingo.length).forEach((v,i)=>{S.bingo[i].extra=v;const j=jugador(S,S.bingo[i].pid);if(j)j.saldo+=v});S.hucha=S.racha=0;S.bote.cae=cae;for(const j of [...S.jug,...S.idos||[]])j.puesto=0}
+// Al cerrar por hoy, lo que quede en el bote acumulado vuelve a cada persona según lo que puso
+function devuelve(S){const h=S.hucha||0,l=[...S.jug,...S.idos||[]].filter(j=>j.puesto),t=l.reduce((a,j)=>a+j.puesto,0);S.devuelto=0;if(!h||!t)return;
+ const v=l.map(j=>Math.floor(h*j.puesto/t+1e-9));let resto=h-v.reduce((a,b)=>a+b,0);l.forEach((j,i)=>{j.saldo=(j.saldo||0)+v[i]+(resto-->0?1:0);j.puesto=0});S.devuelto=h;S.hucha=S.racha=0}
 // Quien se va con cuentas pendientes se apunta aparte, y las recupera si vuelve con el mismo nombre
-const baja=(S,l)=>{for(const j of l)if(j.saldo&&!j.bot)(S.idos||=[]).push({nombre:j.nombre,saldo:j.saldo,lineas:j.lineas,bingos:j.bingos});S.jug=S.jug.filter(j=>!l.includes(j))};
-const bote=(ops,n)=>{const c=n*ops.cartones,p=ops.precio||0;return conLinea({ops})?reparte(p,c,ops.pct):p*c?{total:p*c,linea:0,bingo:p*c}:null};
+const baja=(S,l)=>{for(const j of l)if((j.saldo||j.puesto||j.est?.partidas)&&!j.bot)(S.idos||=[]).push({nombre:j.nombre,color:j.color,est:j.est,saldo:j.saldo,puesto:j.puesto||0,lineas:j.lineas,bingos:j.bingos});S.jug=S.jug.filter(j=>!l.includes(j))};
+// c: cartones en juego entre todos
+const bote=(ops,c,racha)=>{const p=ops.precio||0;if(conLinea({ops})){const r=reparte(p,c,ops.pct,ops.hucha);return r?.hucha?{...r,limite:limite(c,racha)}:r}return p*c?{total:p*c,linea:0,bingo:p*c}:null};
 const sala=ops=>({fase:'sala',ronda:0,ops:{cartones:2,ritmo:5,marcado:'mano',modo:'clasico',figura:'sorpresa',cambio:'derecha',frases:'todos',precio:20,pct:25,...ops},jug:[],orden:[],n:0,pausa:false,linea:null,bingo:null,canto:null,cantos:0,bote:null,idos:[]});
 const jugador=(S,pid)=>S.jug.find(j=>j.pid===pid);
+// Cada persona elige de 1 a 4 cartones para la siguiente partida; quien no elige juega con los que marque la sala
+const cuantos=(S,j)=>j.quiere||S.ops.cartones,todos=S=>S.jug.reduce((t,j)=>t+cuantos(S,j),0);
+function elige(S,pid,n){const j=jugador(S,pid);if(!j||![1,2,3,4].includes(n)||j.quiere===n)return false;j.quiere=n;return true}
 const limpia=t=>String(t??'').replace(/\s+/g,' ').trim().slice(0,16)||'Jugador';
 function entra(S,pid,nombre,bot=false){
  let j=jugador(S,pid);if(j){j.fuera=false;return j}
  if(S.jug.length>=MAX)return null;
  const base=limpia(nombre);let n=base,i=2;while(S.jug.some(x=>x.nombre.toLowerCase()===n.toLowerCase()))n=base.slice(0,13)+' '+i++;
  const usados=S.jug.map(x=>x.color),libre=[...Array(COLORES).keys()].find(c=>!usados.includes(c));
- j={pid,nombre:n,color:libre??S.jug.length%COLORES,lineas:0,bingos:0,cartones:[],falla:-1,bot,fuera:false,saldo:0};const d=S.idos?.findIndex(x=>x.nombre===n)??-1;if(d>=0)Object.assign(j,S.idos.splice(d,1)[0]);S.jug.push(j);return j}
+ j={pid,nombre:n,color:libre??S.jug.length%COLORES,lineas:0,bingos:0,cartones:[],falla:-1,bot,fuera:false,saldo:0};const d=S.idos?.findIndex(x=>x.nombre===n)??-1;if(d>=0)Object.assign(j,S.idos.splice(d,1)[0],{color:j.color});S.jug.push(j);return j}
 // En mitad de una partida se conserva la ficha del jugador, marcada como fuera
 function sale(S,pid){const j=jugador(S,pid);if(!j)return;if(S.fase==='sala'||!j.cartones.length)baja(S,[j]);else{j.fuera=true;reves(S)}}
 function empieza(S){
  S.figura=S.ops.modo==='expres'?(FIGURAS.includes(S.ops.figura)?S.ops.figura:FIGURAS[azar(4)]):null;S.cambio=S.previa=null;S.avisos||=0;S.turno??=azar(1000);S.turno++;
  baja(S,S.jug.filter(j=>j.fuera));const vistos=new Set();
- for(const j of S.jug){j.falla=-1;j.am={};j.out=0;j.cartones=Array.from({length:S.ops.cartones},()=>{let c;do c=carton(S.figura==='columna');while(vistos.has(c.join()));vistos.add(c.join());return c})}
+ for(const j of S.jug){j.falla=-1;j.am={};j.out=0;j.cartones=Array.from({length:cuantos(S,j)},()=>{let c;do c=carton(S.figura==='columna');while(vistos.has(c.join()));vistos.add(c.join());return c});j.paga=j.cartones.length}
  S.orden=baraja(Array.from({length:90},(_,i)=>i+1));S.n=0;S.ronda++;S.fase='juego';S.pausa=false;S.linea=S.bingo=S.canto=S.amarre=null;
- const r=bote(S.ops,S.jug.length);S.bote=r&&{...r,precio:S.ops.precio}}
+ const r=bote(S.ops,todos(S),S.racha);S.bote=r&&{...r,precio:S.ops.precio}}
 // Una de cada tres bolas, más o menos, lleva frase. La elige el bombo para que todos vean y oigan la misma
 function saca(S,ahora=Date.now()){if(S.fase!=='juego'||S.canto||S.n>=90)return 0;S.dicho=azar(CADA)?-1:azar(60);const b=S.orden[S.n++];amarra(S);reves(S,ahora);return b}
 // Números que faltan en la fila (línea) o el cartón (bingo) más avanzado
@@ -79,10 +95,11 @@ function reves(S,ahora=Date.now()){
  const todos=S.jug.filter(j=>j.cartones.length),en=todos.filter(j=>!j.fuera&&!j.out);
  let g=en.length===1&&todos.length>1?en:null;if(!en.length){const u=Math.max(...todos.filter(j=>!j.fuera).map(j=>j.out));g=todos.filter(j=>!j.fuera&&j.out===u)}
  if(g?.length)S.canto={id:++S.cantos,tipo:'bingo',ok:true,gana:g.map(j=>({pid:j.pid,c:j.cartones.find(c=>faltan([c],bolas(S),'bingo'))||j.cartones[0]})),hasta:ahora+4000,dura:4000}}
-// Intercambio: tras la línea, los cartones pasan a la persona siguiente o se cruzan entre dos al azar
+// Intercambio: tras la línea, los cartones pasan a la persona siguiente o se cruzan entre dos al azar.
+// Si no todos llevan los mismos, se cambian tantos como tenga quien menos, para que nadie pierda cartones que ha pagado
 function cruza(S){const l=S.jug.filter(j=>j.cartones.length&&!j.fuera);if(l.length<2)return;
- const van=S.ops.cambio==='azar'?baraja([...l]).slice(0,2):l,c=van.map(j=>j.cartones);S.cambio={id:++S.avisos,l:[]};
- van.forEach((j,i)=>{const k=(i+van.length-1)%van.length;j.cartones=c[k];(j.am||={}).bingo=false;S.cambio.l.push({pid:j.pid,de:van[k].pid})})}
+ const van=S.ops.cambio==='azar'?baraja([...l]).slice(0,2):l,c=van.map(j=>j.cartones),m=Math.min(...c.map(x=>x.length));S.cambio={id:++S.avisos,n:c.some(x=>x.length>m)?m:0,l:[]};
+ van.forEach((j,i)=>{const k=(i+van.length-1)%van.length;j.cartones=S.cambio.n?[...c[k].slice(0,m),...c[i].slice(m)]:c[k];(j.am||={}).bingo=false;S.cambio.l.push({pid:j.pid,de:van[k].pid})})}
 const tiene=(S,pid,tipo)=>{const j=jugador(S,pid);return j&&!j.fuera&&S.ops.modo!=='reves'&&(tipo==='bingo'||conLinea(S))?premio(j.cartones,bolas(S),tipo,S.figura):null};
 // Cantar para el juego. Si es bueno se abre un plazo para que cante quien también lo tenga
 function canta(S,pid,tipo,ahora){
@@ -92,19 +109,34 @@ function canta(S,pid,tipo,ahora){
  if(k?.ok){if(k.tipo!==tipo||!p||k.gana.some(g=>g.pid===pid))return false;k.gana.push({pid,...p});k.hasta=Math.max(k.hasta,ahora+4000);return true}
  if(p){S.canto={id:++S.cantos,tipo,ok:true,gana:[{pid,...p}],hasta:ahora+ESPERA,dura:ESPERA};return true}
  if(k||j.falla===S.n)return false;
- j.falla=S.n;S.canto={id:++S.cantos,tipo,ok:false,gana:[{pid}],hasta:ahora+FALSA,dura:FALSA};return true}
+ j.falla=S.n;est(j).falsas++;S.canto={id:++S.cantos,tipo,ok:false,gana:[{pid}],hasta:ahora+FALSA,dura:FALSA};return true}
 function cierra(S){const k=S.canto;if(!k)return;S.canto=null;if(!k.ok)return;
  S[k.tipo]=k.gana;for(const g of k.gana){const j=jugador(S,g.pid);if(j)j[k.tipo==='linea'?'lineas':'bingos']++}
  if(k.tipo==='linea'&&S.ops.modo==='cambio')cruza(S);
- if(k.tipo==='bingo'){S.fase='fin';cuentas(S)}}
-function despide(S){S.fase='adios';S.canto=S.previa=null}
+ if(k.tipo==='bingo'){S.fase='fin';cuentas(S);apunta(S)}}
+// La noche de cada persona: partidas, rachas con premio, veces que se quedó a un número y falsas alarmas
+const est=j=>j.est||={partidas:0,racha:0,mejor:0,casi:0,falsas:0,botes:0};
+function apunta(S){for(const j of S.jug){if(!j.cartones.length)continue;const e=est(j),en=l=>!!l?.some(g=>g.pid===j.pid),b=en(S.bingo);e.partidas++;
+ e.racha=b||en(S.linea)?e.racha+1:0;e.mejor=Math.max(e.mejor,e.racha);if(b&&S.bote?.cae)e.botes++;
+ if(!b&&S.ops.modo!=='reves'&&faltan(j.cartones,bolas(S),'bingo',S.figura)===1)e.casi++}}
+// Clasificación al cerrar. Un título se lo lleva quien más destaque; si empatan más de dos, no se da
+function noche(S){const l=[...S.jug.map(j=>({...j,i:S.jug.indexOf(j)})),...(S.idos||[]).map(j=>({...j,i:-1}))].filter(j=>j.est?.partidas).sort((a,b)=>b.bingos-a.bingos||b.lineas-a.lineas||(b.saldo||0)-(a.saldo||0));
+ const igual=(a,b)=>a.bingos===b.bingos&&a.lineas===b.lineas,titulos=[];
+ const da=(t,mide,min)=>{const m=Math.max(0,...l.map(mide)),q=l.filter(j=>mide(j)===m);if(m>=min&&q.length<3&&l.length>1)titulos.push({t,n:m,q:q.map(j=>j.nombre)})};
+ da('racha',j=>j.est.mejor,2);da('lineas',j=>j.lineas,2);da('botes',j=>j.est.botes,1);da('casi',j=>j.est.casi,1);da('falsas',j=>j.est.falsas,1);da('gafe',j=>j.bingos+j.lineas?0:j.est.partidas,2);
+ return{l:l.map(j=>({nombre:j.nombre,color:j.color||0,i:j.i,puesto:1+l.findIndex(x=>igual(x,j)),bingos:j.bingos,lineas:j.lineas,partidas:j.est.partidas,saldo:j.saldo||0})),titulos}}
+// Reacciones: las ven todos durante unos segundos. Una por persona y segundo
+function reacciona(S,pid,r,ahora=Date.now()){const j=jugador(S,pid);if(!j||j.fuera||![0,1,2,3].includes(r)||ahora-(j.reac||0)<1000)return false;
+ j.reac=ahora;S.reac=[...(S.reac||[]).filter(x=>ahora-x.t<6000).slice(-11),{id:S.reacs=(S.reacs||0)+1,pid,r,t:ahora}];return true}
+function despide(S){if(S.fase!=='adios')devuelve(S);S.fase='adios';S.canto=S.previa=null}
 function alSala(S){S.previa=null;S.fase='sala';S.canto=S.linea=S.bingo=null;S.orden=[];S.n=0;S.bote=null;baja(S,S.jug.filter(j=>j.fuera));for(const j of S.jug)j.cartones=[]}
 // Lo que puede ver cada persona: sus cartones y nunca las bolas que faltan ni el identificador de los demás
 function vista(S,pid,conectado=()=>true){
- const quien=g=>{const j=jugador(S,g.pid);return{i:S.jug.indexOf(j),nombre:j?.nombre||'Alguien',color:j?.color||0,c:g.c,f:g.f,gana:g.gana||0}},yo=jugador(S,pid),k=S.canto;
- return{fase:S.fase,ronda:S.ronda,ops:S.ops,bolas:bolas(S),dicho:S.dicho??-1,amarre:S.amarre&&{n:S.amarre.n,l:S.amarre.l.filter(a=>a.pid!==pid&&jugador(S,a.pid)).map(a=>({...quien(a),tipo:a.tipo}))},pausa:S.pausa,figura:S.figura||null,bote:S.fase==='sala'?bote(S.ops,S.jug.length):S.bote,cambio:S.cambio?{id:S.cambio.id,de:quien({pid:S.cambio.l.find(x=>x.pid===pid)?.de}).nombre,entre:S.cambio.l.map(x=>quien(x).nombre),yo:S.cambio.l.some(x=>x.pid===pid)}:null,idos:(S.idos||[]).map(d=>({nombre:d.nombre,saldo:d.saldo})),linea:S.linea?.map(quien)||null,bingo:S.bingo?.map(quien)||null,
-  turno:S.turno,previa:S.previa&&{cuenta:S.previa.cuenta},canto:k&&{id:k.id,visto:k.visto!==false,guion:k.guion,tipo:k.tipo,ok:k.ok,dura:k.dura,valor:k.ok?valor(S,k.tipo):0,gana:k.gana.map(quien)},
-  jug:S.jug.map(j=>({nombre:j.nombre,color:j.color,lineas:j.lineas,bingos:j.bingos,saldo:j.saldo||0,bot:j.bot,con:!j.fuera&&(j.bot||conectado(j.pid)),juega:!!j.cartones.length,out:j.out||0,vivos:S.ops.modo==='reves'&&S.fase==='juego'?vivos(S,j):0,am:S.fase!=='juego'||j===yo?'':j.am?.bingo?'bingo':j.am?.linea&&!S.linea?'linea':''})),
-  yo:yo?{i:S.jug.indexOf(yo),cartones:yo.cartones}:null}}
-return{azar,carton,columna,decena,numeros,fila,premio,sala,jugador,entra,sale,empieza,saca,faltan,metas,conLinea,bote,reparte,partes,tiene,canta,cierra,despide,alSala,vista,bolas,MAX}})();
+ const quien=g=>{const j=jugador(S,g.pid);return{i:S.jug.indexOf(j),nombre:j?.nombre||'Alguien',color:j?.color||0,c:g.c,f:g.f,gana:g.gana||0,extra:g.extra||0}},yo=jugador(S,pid),k=S.canto,b=S.fase==='sala'?bote(S.ops,todos(S),S.racha):S.bote,viva=S.fase==='sala'||S.fase==='juego';
+ return{fase:S.fase,ronda:S.ronda,ops:S.ops,bolas:bolas(S),dicho:S.dicho??-1,amarre:S.amarre&&{n:S.amarre.n,l:S.amarre.l.filter(a=>a.pid!==pid&&jugador(S,a.pid)).map(a=>({...quien(a),tipo:a.tipo}))},pausa:S.pausa,figura:S.figura||null,bote:b,hucha:{guardado:S.hucha||0,hay:viva&&b?.limite?(S.hucha||0)+b.hucha:0,limite:b?.limite||0,devuelto:S.devuelto||0},
+  reac:(S.reac||[]).filter(x=>Date.now()-x.t<6000&&jugador(S,x.pid)).map(x=>({id:x.id,r:x.r,mia:x.pid===pid,nombre:jugador(S,x.pid).nombre,color:jugador(S,x.pid).color})),cambio:S.cambio?{id:S.cambio.id,n:S.cambio.n||0,de:quien({pid:S.cambio.l.find(x=>x.pid===pid)?.de}).nombre,entre:S.cambio.l.map(x=>quien(x).nombre),yo:S.cambio.l.some(x=>x.pid===pid)}:null,noche:S.fase==='adios'?noche(S):null,idos:(S.idos||[]).filter(d=>d.saldo).map(d=>({nombre:d.nombre,saldo:d.saldo})),linea:S.linea?.map(quien)||null,bingo:S.bingo?.map(quien)||null,
+  turno:S.turno,previa:S.previa&&{cuenta:S.previa.cuenta},canto:k&&{id:k.id,visto:k.visto!==false,guion:k.guion,tipo:k.tipo,ok:k.ok,dura:k.dura,valor:k.ok?valor(S,k.tipo):0,extra:k.ok&&k.tipo==='bingo'?acumulado(S):0,gana:k.gana.map(quien)},
+  jug:S.jug.map(j=>({nombre:j.nombre,color:j.color,lineas:j.lineas,bingos:j.bingos,saldo:j.saldo||0,bot:j.bot,con:!j.fuera&&(j.bot||conectado(j.pid)),bombo:!!S.jefe&&j.pid===S.jefe,juega:!!j.cartones.length,lleva:S.fase==='sala'?cuantos(S,j):j.cartones.length,out:j.out||0,vivos:S.ops.modo==='reves'&&S.fase==='juego'?vivos(S,j):0,am:S.fase!=='juego'||j===yo?'':j.am?.bingo?'bingo':j.am?.linea&&!S.linea?'linea':''})),
+  yo:yo?{i:S.jug.indexOf(yo),cartones:yo.cartones,elige:cuantos(S,yo)}:null}}
+return{azar,carton,columna,decena,numeros,fila,premio,sala,jugador,elige,reacciona,noche,limite,entra,sale,empieza,saca,faltan,metas,conLinea,bote,reparte,partes,tiene,canta,cierra,despide,alSala,vista,bolas,MAX}})();
 if(typeof module!=='undefined')module.exports=Motor;
