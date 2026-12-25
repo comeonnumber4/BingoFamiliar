@@ -24,8 +24,8 @@ const Locutor={
   '¡La suerte está echada y el bombo en marcha!'],
  // Cuando a alguien le falta un número para el bingo, en la mitad de los avisos
  tension:['¡Atención, que hay gente a falta de una!','¡Se masca la tensión!','¡Vamos para bingo!'],
- // Lo primero que se oye cuando alguien canta línea o bingo
- canto:'¡Ain! ¡Ain! ¡Ain!',
+ // Lo primero que se oye cuando alguien canta línea o bingo. La voz lo dice de un tirón, a esta velocidad (1 es lo normal)
+ canto:'¡Ain, ain, ain!',prisa:1.6,
  revisa:{
   linea:'¡Alto el bombo! Tenemos línea cantada. Un momento de silencio dramático mientras revisamos esos números…',
   bingo:'¡Y se acabó el suspense! ¡Tenemos BINGO! Que levante la mano el ganador para la revisión oficial…',

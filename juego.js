@@ -35,7 +35,7 @@ let audio=null;const ctx=()=>{try{audio||=new(window.AudioContext||window.webkit
 function nota(f,t=0,d=.18,v=.12,tipo='triangle'){const a=conVoz()&&ctx();if(!a||a.state!=='running')return;const g=a.createGain(),x=a.createOscillator(),i=a.currentTime+t;x.type=tipo;x.frequency.value=f;g.gain.setValueAtTime(v,i);g.gain.exponentialRampToValueAtTime(.001,i+d);x.connect(g).connect(a.destination);x.start(i);x.stop(i+d)}
 function di(t,sigue=false){if(!conVoz()||!window.speechSynthesis)return;if(!sigue)speechSynthesis.cancel();const v=speechSynthesis.getVoices().find(v=>/^es[-_]ES/.test(v.lang));
  // Frase a frase: algunos navegadores cortan los textos largos
- for(const f of t.replace('BINGO','bingo').split(/(?<=[a-zñáéíóú)][.!?…]+)\s+/i)){const u=new SpeechSynthesisUtterance(f);u.lang='es-ES';if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}}
+ for(const f of t.replace('BINGO','bingo').split(/(?<=[a-zñáéíóú)][.!?…]+)\s+/i)){const ya=f===Locutor.canto,u=new SpeechSynthesisUtterance(ya?f.replace(/,/g,''):f);u.lang='es-ES';if(v)u.voice=v;u.rate=ya?Locutor.prisa:.95;speechSynthesis.speak(u)}}
 const dicta=n=>di(`${n}. ${frase()||(n>9?String(n).split('').join(', '):'')}`.trim());
 
 // ---- Quien manda en la sala: lleva el bombo y comprueba los cantos ----
