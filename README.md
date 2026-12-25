@@ -12,6 +12,8 @@ Quien crea la sala lleva el bombo: su pantalla debe seguir abierta. Puede pasár
 
 Para ver la partida en una tele o un ordenador, abre el juego allí, pulsa **Jugar en familia**, escribe el código y elige **Ver la sala en una tele**. Al pulsar **Cerrar por hoy** sale la clasificación de la noche. Si alguien pierde la conexión o recarga, vuelve a su sitio con los mismos cartones.
 
+Cada pantalla puede tener su tema (Noche, Navidad, Nochevieja, Feria, Playa, Casino o Claro, con números más grandes): botón **Tema** en el menú, al entrar en una sala o en el Panel. Del 1 de diciembre al 7 de enero sale Navidad si no se ha elegido otro, y Nochevieja el 31 de diciembre y el 1 de enero.
+
 ## Reglas
 Cuatro modalidades: clásico, exprés (una figura), del revés (gana el último en tachar) e intercambio (los cartones cambian de manos tras la línea).
 
@@ -27,6 +29,7 @@ Settings → Pages → Deploy from a branch → `main`, carpeta `/ (root)`.
 
 ## Archivos
 - `motor.js`: reglas, sin pantalla ni red.
+- `temas.js`: los dibujos de cada tema; sus colores están en `estilo.css`.
 - `frases.js`: las frases de cada número y las que pueden soltar los jugadores; se puede editar a mano.
 - `locutor.js`: guion de la presentación, los cantos y el cierre.
 - `red.js`: salas. Usa el servidor público de PeerJS (`0.peerjs.com`) para reenviar los mensajes. Con `?senal=wss://tu-servidor` se puede usar otro.

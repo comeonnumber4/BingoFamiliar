@@ -94,7 +94,7 @@ function empieza(S){
  for(const [i,j] of S.jug.entries()){j.falla=-1;j.am={};j.out=0;j.previos=suyos(j);j.cartones=Array.from({length:cuantos(S,j)},(_,k)=>{let c=quedan[i][k];if(c)return c;do c=carton(S.figura==='columna',j.trae==='numeros'?j.nums?.[k]:[]);while(vistos.has(c.join()));vistos.add(c.join());return c});j.paga=j.cartones.length}
  S.orden=baraja(Array.from({length:90},(_,i)=>i+1));S.n=0;S.ronda++;S.fase='juego';S.pausa=false;S.linea=S.bingo=S.canto=S.amarre=null;sinOk(S);
  const r=bote(S.ops,todos(S),S.racha);S.bote=r&&{...r,precio:S.ops.precio}}
-// Una de cada tres bolas, más o menos, lleva frase. La elige el bombo para que todos vean y oigan la misma
+// Los números con frase la dicen al azar, más o menos una de cada tres veces. Lo decide el bombo para que todos vean y oigan lo mismo
 function saca(S,ahora=Date.now()){if(S.fase!=='juego'||S.canto||S.n>=90)return 0;S.dicho=azar(CADA)?-1:azar(60);const b=S.orden[S.n++];amarra(S);reves(S,ahora);return b}
 // Números que faltan en la fila (línea) o el cartón (bingo) más avanzado
 const faltan=(cartones,salidas,tipo,figura)=>{const s=new Set(salidas),f=l=>l.filter(n=>!s.has(n)).length;return Math.min(...cartones.flatMap(c=>tipo==='bingo'?metas(c,figura).map(f):[0,1,2].map(i=>f(fila(c,i)))))};

@@ -1,5 +1,5 @@
 // Primero la red, para tener siempre la última versión; sin conexión, la copia guardada
-const C='bingo-21',F=['./','estilo.css','motor.js','frases.js','locutor.js','red.js','juego.js','manifest.webmanifest','icono-192.png','icono-512.png','cinzel-latin-800-normal.woff2','inter-latin-wght-normal.woff2'];
+const C='bingo-27',F=['./','estilo.css','motor.js','frases.js','locutor.js','red.js','temas.js','juego.js','manifest.webmanifest','icono-192.png','icono-512.png','cinzel-latin-800-normal.woff2','inter-latin-wght-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('bingo-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
