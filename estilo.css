@@ -226,3 +226,5 @@ main.sin aside{display:none}aside{grid-area:c;z-index:3;overflow:auto;padding:10
 .gente .ok{display:block;font-style:normal;font-size:12.5px;line-height:1.2;color:#ffd479}.gente .ok.si{color:#5fe3ae}button.dado{border-color:#5fe3ae;color:#5fe3ae}
 @media(max-height:520px) and (orientation:landscape){.v-sala .hoja:not(.jefe){grid-template:"s p" auto "g o" minmax(0,1fr)/1fr 1fr}.hoja:not(.jefe) #zp{grid-area:p}.hoja:not(.jefe) .pie button{min-height:40px}}
 @media(max-width:380px){.pie button{font-size:17px}}.pie button{overflow:hidden;text-overflow:ellipsis}
+header .atras{white-space:nowrap;padding:0 12px 0 9px;min-height:40px}.atras span{font-size:22px;line-height:0;vertical-align:-2px}
+#salida{width:min(92vw,420px)}#salida p{color:var(--mu);line-height:1.4}#salida .bt{margin-top:14px}

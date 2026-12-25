@@ -96,7 +96,7 @@ function pintaNumeros(mal=''){let d=$('#numeros');if(!d){d=document.createElemen
  d.innerHTML=`<div class="cabeza"><h2 tabindex="-1" autofocus>Mis números</h2>${n>1?`<div class="cartas">${Array.from({length:n},(_,i)=>`<button data-a="carta" data-t="${i}" class="${i===k?'p':''}" aria-pressed="${i===k}" aria-label="Cartón ${i+1}, ${l[i].length} números">${i+1}${l[i].length?'<i>✓</i>':''}</button>`).join('')}</div>`:''}</div><p class="${mal?'mal':''}" role="status">${mal||`${n>1?`Cartón ${k+1}: `:''}${s.length?`${s.length} de ${M.PEDIR}. El resto sale al azar.`:`elige hasta ${M.PEDIR}. El resto sale al azar.`}`}</p><div class="tabla">${Array.from({length:90},(_,i)=>`<button data-a="num" data-t="${i+1}" class="${s.includes(i+1)?'si':''}" aria-pressed="${s.includes(i+1)}" style="--c:${BOLA[M.columna(i+1)]}">${i+1}</button>`).join('')}</div><div class="bt"><button data-a="azaroso" ${s.length?'':'disabled'}>Borrar</button><button class="p" data-a="guardaNumeros">Listo</button></div>`;
  if(foco?.a)d.querySelector(`[data-a="${foco.a}"]${foco.t?`[data-t="${foco.t}"]`:''}`)?.focus({preventScroll:true})}
 const nuevaVistaSi=()=>{if(S)nuevaVista()};
-function deja(){$('#amarre').className='';red=null;o=S=V=null;marcas={};botes={};seguro='';vista='menu';olvida();if(location.hash)history.replaceState(null,'',location.pathname+location.search);vela(false);pintar()}
+function deja(){$('#amarre').className='';red=null;o=S=V=null;marcas={};botes={};seguro='';vista='menu';olvida();if(location.hash)history.replaceState(history.state,'',location.pathname+location.search);vela(false);pintar()}
 function pide(m){S?orden(YO(),m):red?.manda(m)}
 
 // La pantalla no se apaga mientras se juega
@@ -154,12 +154,13 @@ const bombo=()=>{const bs=[[-46,38,0],[-16,52,1],[17,50,2],[47,36,3],[-32,14,4],
  <circle r="88" fill="url(#gj)"/><g fill="none" stroke="url(#go)" stroke-width="2.500">${[0,1,2,3,4,5].map(i=>`<ellipse class="mer" rx="88" ry="88" style="--d:${-i}s;--s:${Math.cos(i*Math.PI/6).toFixed(2)}"/>`).join('')}<ellipse rx="76" ry="9" cy="-44"/><ellipse rx="88" ry="11"/><ellipse rx="76" ry="9" cy="44"/><circle r="89" stroke-width="5"/></g>
  <circle cx="-94" r="9" fill="url(#go)"/><circle cx="94" r="9" fill="url(#go)"/><g class="mani"><path d="M94 0 V34 H116" fill="none" stroke="url(#go)" stroke-width="7" stroke-linejoin="round"/><circle cx="119" cy="34" r="8" fill="#b3262f"/></g></svg>`};
 const guirnalda=()=>`<div class="suelo" aria-hidden="true"><svg viewBox="0 0 1200 150" preserveAspectRatio="xMidYMin slice"><path d="M-20 8 Q180 120 400 26 T800 26 T1220 8" fill="none" stroke="#0a1026" stroke-width="3"/>${Array.from({length:26},(_,i)=>{const t=i/25,x=-20+1240*t,y=58+34*Math.sin(t*Math.PI*6-1.570),c=BOLA[i%8];return`<g class="luz" style="--d:${-(i%5)*.6}s"><circle cx="${x}" cy="${y}" r="20" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x-2}" cy="${y-2}" r="2.500" fill="#fff"/></g>`}).join('')}</svg></div>`;
-const cab=(b,t='')=>`<header><h1 class="${t?'tit':''}">Bingo Familiar</h1>${t?`<strong class="turno">${t}</strong>`:''}<nav>${b}</nav></header>`;
-const botones=()=>`<button data-a="voz" aria-pressed="${conVoz()}" aria-label="Voz y sonido">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="reglas">Reglas</button><button data-a="salir">${seguro==='salir'?'¿Seguro?':'Salir'}</button>`;
+const ATRAS='<button class="atras" data-a="menu"><span aria-hidden="true">‹</span> Atrás</button>';
+const cab=(b,t='',at='')=>`<header>${at}<h1 class="${t?'tit':''}">Bingo Familiar</h1>${t?`<strong class="turno">${t}</strong>`:''}<nav>${b}</nav></header>`;
+const botones=()=>`<button data-a="voz" aria-pressed="${conVoz()}" aria-label="Voz y sonido">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="reglas">Reglas</button><button data-a="salir">Salir</button>`;
 const vozYreglas=()=>`<div class="bt"><button data-a="voz" aria-pressed="${conVoz()}">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="reglas">Reglas</button></div>`;
 // En la partida, la cabecera solo lleva lo urgente; el resto va en el panel
 const reacs=()=>REAC.map(([e,,t],i)=>`<button data-a="reac" data-t="${i}" aria-label="${t}">${e}</button>`).join('')+'<button data-a="dichos" aria-label="Decir una frase">💬</button>';
-const botonesJuego=()=>`${solo()?'':`<span class="rx${reacAbre?' si':''}">${reacs()}<button class="ce" data-a="reacs" aria-label="Cerrar reacciones">✕</button></span><button class="ab" data-a="reacs" aria-label="Reacciones">😀</button>`}${mando()&&V.fase==='juego'?V.ops.ritmo?`<button data-a="pausa">${V.pausa?'Seguir':'Pausa'}</button>`:`<button class="p" data-a="saca" ${V.canto||V.previa||V.bolas.length>89?'disabled':''}>Sacar bola</button>`:''}<button data-a="panel" aria-expanded="${panel()}">${panel()?'Ocultar':'Panel'}</button><button data-a="salir">${seguro==='salir'?'¿Seguro?':'Salir'}</button>`;
+const botonesJuego=()=>`${solo()?'':`<span class="rx${reacAbre?' si':''}">${reacs()}<button class="ce" data-a="reacs" aria-label="Cerrar reacciones">✕</button></span><button class="ab" data-a="reacs" aria-label="Reacciones">😀</button>`}${mando()&&V.fase==='juego'?V.ops.ritmo?`<button data-a="pausa">${V.pausa?'Seguir':'Pausa'}</button>`:`<button class="p" data-a="saca" ${V.canto||V.previa||V.bolas.length>89?'disabled':''}>Sacar bola</button>`:''}<button data-a="panel" aria-expanded="${panel()}">${panel()?'Ocultar':'Panel'}</button><button data-a="salir">Salir</button>`;
 const banda=()=>{const t=o&&red?AVISO[red.estado()]:'';return t?`<div class="banda" role="status">${t}</div>`:''};
 const premios=j=>{const l=[];if(!solo()&&j.lleva&&['sala','juego'].includes(V.fase))l.push(j.lleva+(j.lleva>1?' cartones':' cartón'));if(!l.length||V.fase!=='sala'||j.lineas||j.bingos)l.push(j.lineas+(j.lineas===1?' línea':' líneas'),j.bingos+(j.bingos===1?' bingo':' bingos'));if(j.bombo&&V.fase==='sala')l.push('lleva el bombo');return`<span class="pr">${l.join(' · ')}</span>`};
 const dinero=()=>V.bote||V.hucha?.guardado||V.idos.length||V.jug.some(j=>j.saldo);
@@ -206,17 +207,18 @@ const zonaFin=()=>{if(V.fase==='adios')return`<div class="velo"><div class="caja
 // Solo se toca el trozo de pantalla que cambia, para no cortar animaciones ni perder el foco
 const antes={};function pon(id,h){const d=$('#'+id);if(d&&antes[id]!==h){antes[id]=h;const a=d.contains(document.activeElement)?document.activeElement.dataset:null;d.innerHTML=h;if(a)(a.n?d.querySelector(`[data-n="${a.n}"][data-k="${a.k}"]`):a.a?d.querySelector(`[data-a="${a.a}"]${a.t?`[data-t="${a.t}"]`:''}`):null)?.focus({preventScroll:true})}}
 let capa='';function base(k,h){if(capa===k)return;capa=k;for(const x in antes)delete antes[x];$('#app').innerHTML=h;document.body.className='v-'+k.split(' ')[0];mira?.disconnect();if($('#zcar'))mira?.observe($('#zcar'));scrollTo(0,0)}
-function pintar(){
+function pintar(){pinta();historial()}
+function pinta(){
  if(vista==='menu'){const p=pendiente();base('menu','<div id="z"></div>');
   pon('z',guirnalda()+`<div class="menu"><h1>Bingo Familiar</h1><p>Cada uno en su móvil, todos en la misma sala.</p><div class="heroes">${[22,7,0,15,90].map(n=>n?bola(n,'hero'):bombo()).join('')}</div>${aviso?`<p class="av" role="status">${aviso}</p>`:''}
   <div class="bt">${p?`<button class="p" data-a="vuelve">${p.o?`Volver a la sala ${p.o.cod}`:'Continuar partida'}</button>`:''}<button class="${p?'':'p'}" data-a="online">Jugar en familia</button><button data-a="solo">Practicar con la máquina</button><button data-a="reglas">Reglas</button>${instala?'<button data-a="instalar">Instalar en este dispositivo</button>':''}</div>${web&&!suelta&&!instala&&(iphone||android)?`<p class="ios">${iphone?'Para instalarlo con su icono: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio».':'Para instalarlo con su icono: abre el menú ⋮ de Chrome y toca «Instalar aplicación» o «Añadir a pantalla de inicio».'}</p>`:''}</div>`)}
  else if(vista==='online'){base('online','<div id="z"></div>');
-  pon('z',cab('<button data-a="menu">Menú</button><button data-a="reglas">Reglas</button>')+guirnalda()+`<div class="menu sala"><h2>${codIni?'Te han invitado a la sala '+codIni:'Jugar en familia'}</h2><p>${codIni?'Pon tu nombre y entra.':'Una persona crea la sala y los demás entran con su código.'}</p><div class="ops dos"><label>Tu nombre<input id="nombre" maxlength="16" autocomplete="nickname" value="${esc(pref.nombre)}"></label><label>Código, si te han invitado<input id="cod" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(codIni)}"></label></div><div class="bt"><button class="${codIni?'p':''}" data-a="unirme">Entrar con el código</button><button class="${codIni?'':'p'}" data-a="crear">Crear sala</button><button data-a="tele">Ver la sala en una tele</button></div></div>`)}
+  pon('z',cab('<button data-a="reglas">Reglas</button>','',ATRAS)+`<div class="menu sala"><h2>${codIni?'Te han invitado a la sala '+codIni:'Jugar en familia'}</h2><p>${codIni?'Pon tu nombre y entra.':'Una persona crea la sala y los demás entran con su código.'}</p><div class="ops dos"><label>Tu nombre<input id="nombre" maxlength="16" autocomplete="nickname" value="${esc(pref.nombre)}"></label><label>Código, si te han invitado<input id="cod" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(codIni)}"></label></div><div class="bt"><button class="${codIni?'p':''}" data-a="unirme">Entrar con el código</button><button class="${codIni?'':'p'}" data-a="crear">Crear sala</button><button data-a="tele">Ver la sala en una tele</button></div></div>`)}
  else if(vista==='solo'){base('solo','<div id="z"></div>');
-  pon('z',cab('<button data-a="menu">Menú</button><button data-a="reglas">Reglas</button>','Practicar')+`<main class="hoja"><p class="lema">Juegas contra ${BOTS.slice(0,2).join(', ')} y ${BOTS[2]}.</p>${ajustes(pref.solo,M.bote(pref.solo,4*pref.solo.cartones))}<div class="bt pie"><button data-a="numeros">Mis números${pref.numsSolo?': sí':''}</button><button class="p" data-a="practica">Empezar</button></div></main>`)}
+  pon('z',cab('<button data-a="reglas">Reglas</button>','Practicar',ATRAS)+`<main class="hoja"><p class="lema">Juegas contra ${BOTS.slice(0,2).join(', ')} y ${BOTS[2]}.</p>${ajustes(pref.solo,M.bote(pref.solo,4*pref.solo.cartones))}<div class="bt pie"><button data-a="numeros">Mis números${pref.numsSolo?': sí':''}</button><button class="p" data-a="practica">Empezar</button></div></main>`)}
  else if(tele()&&['sala','juego'].includes(vista)){base('tele','<div id="zc"></div><div id="zb"></div><main><section id="zbola"></section><section id="zgen"></section><section id="zpan"></section></main><div id="zfin"></div>');
   const sala=!V||V.fase==='sala',dir=location.protocol==='file:'?'':location.host+location.pathname.replace(/index\.html$/,'');$('main').className=sala?'espera':'';
-  pon('zc',cab(`<button data-a="voz" aria-pressed="${conVoz()}">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="salir">${seguro==='salir'?'¿Seguro?':'Salir'}</button>`,sala?'Sala '+o.cod:(V.pausa?'En pausa':modo(V.ops)==='clasico'?'Partida '+V.ronda:MODOS[modo(V.ops)][0])+' · sala '+o.cod));pon('zb',banda());
+  pon('zc',cab(`<button data-a="voz" aria-pressed="${conVoz()}">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="salir">Salir</button>`,sala?'Sala '+o.cod:(V.pausa?'En pausa':modo(V.ops)==='clasico'?'Partida '+V.ronda:MODOS[modo(V.ops)][0])+' · sala '+o.cod));pon('zb',banda());
   pon('zbola',sala?`<div class="invita"><p>${dir?`Entra en <b>${esc(dir)}</b> y escribe este código`:'Abre el juego y escribe este código'}</p><strong>${o.cod}</strong><p>${V?'La partida empieza cuando lo decida quien lleva el bombo.':'Buscando la sala…'}</p></div>`:zonaBola());
   pon('zgen',!V?'':`${!sala&&V.bote?`<p class="premios">${M.conLinea(V)?`<span class="${V.linea?'ya':''}">Línea <b>${eur(V.bote.linea)}</b></span>`:''}<span>${M.conLinea(V)?'Bingo':'Premio'} <b>${eur(V.bote.bingo)}</b></span>${V.hucha?.hay&&V.bolas.length<=V.hucha.limite?`<span>Bote <b>${eur(V.hucha.hay)}</b></span>`:''}</p>`:''}${gente()}`);
   pon('zpan',sala?'':zonaPanel());pon('zfin',V?zonaFin():'')}
@@ -254,20 +256,36 @@ function reglas(){const c=[4,0,23,0,41,0,67,72,0,0,15,0,36,0,58,0,78,0,9,0,28,0,
 
 function nombreOk(){const i=$('#nombre');pref.nombre=i.value.trim();guardaPref();if(!pref.nombre){i.focus();avisa('Escribe tu nombre.');return false}return true}
 function empieza(){botes={};M.empieza(S);S.previa={cuenta:0,hasta:Date.now()+Locutor.dura(textoPrevia(S))};vista='juego';cambia()}
+// ---- Salir y botón de atrás del aparato ----
+function sale(){const s=solo();if(o){if(S)red?.cierra();else red?.adios()}aviso='';deja();if(s){vista='solo';pintar()}}
+function preguntaSalir(){if(solo()&&V.fase==='fin')return sale();let d=$('#salida');if(!d){d=document.createElement('dialog');d.id='salida';d.setAttribute('aria-label','Salir');document.body.append(d)}
+ const otros=o&&S&&V?.jug.length>1;d.innerHTML=`<h2 tabindex="-1" autofocus>${solo()?'¿Dejar la partida?':'¿Salir de la sala?'}</h2><p>${solo()?'Esta partida de práctica se pierde.':otros?'Llevas el bombo: si sales, la sala se cierra para todos. Si quieres que sigan jugando, pasa antes el bombo a otra persona desde la sala o desde el Panel.':S?'La sala se cierra.':tele()?'Esta pantalla deja de mostrar la partida.':'Los demás siguen jugando sin ti.'}</p><div class="bt"><button data-a="sale">${solo()?'Dejarla':'Salir'}</button><button class="p" data-a="queda">Seguir aquí</button></div>`;if(!d.open)d.showModal()}
+// Lo que hace «atrás»: cierra lo que esté abierto encima y, si no hay nada, vuelve a la pantalla anterior
+function atras(){const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)return d.close();
+ if(reacAbre)reacAbre=false;else if(vista==='juego'&&chico.matches&&panel())ACC.panel();
+ else if(vista==='online'||vista==='solo')ACC.menu();else if(V?.fase==='adios')sale();else if(vista!=='menu')preguntaSalir()}
+// Fuera del menú hay siempre un paso de más en el historial. «Atrás» gasta ese paso en vez de cerrar el juego; en el menú se quita, y ahí sí sale
+let volviendo=0;const paso=()=>!!history.state?.paso;
+function historial(){if(volviendo)return;const dentro=vista!=='menu'||!!$('dialog[open]');
+ try{if(dentro&&!paso()&&navigator.userActivation?.hasBeenActive!==false)history.pushState({paso:1},'');
+  else if(!dentro&&paso()){volviendo=setTimeout(()=>{volviendo=0},800);history.back()}}catch{}}
+addEventListener('popstate',()=>{const nuestro=volviendo;clearTimeout(volviendo);volviendo=0;if(!nuestro&&!paso())atras();
+ if(location.hash&&vista!=='online')history.replaceState(history.state,'',location.pathname+location.search);pintar()});
+document.addEventListener('close',()=>historial(),true);
 const ACC={
  panel(){const k=chico.matches?'m':'d';pref.pan={...pref.pan,[k]:!panel()};guardaPref()},
  menu(){vista='menu';codIni='';aviso=''},online(){aviso='';vista='online'},solo(){aviso='';vista='solo'},reglas,
  voz(){pref.voz=!conVoz();guardaPref();if(pref.voz)di('Voz activada');else window.speechSynthesis?.cancel()},
  bombo:eligeBombo,cede(d){cede(d.t);eligeBombo()},
- tele(){const c=$('#cod').value.trim();if(!/^\d{5}$/.test(c)){$('#cod').focus();return avisa('Escribe el código de la sala que quieres ver.')}olvida();o={...Red.sala('invitado',c),tele:true};S=V=null;marcas={};codIni='';vista='sala';document.documentElement.requestFullscreen?.().catch(()=>{});history.replaceState(null,'',location.pathname+location.search);guarda();conecta()},
- crear(){if(!nombreOk())return;olvida();o=Red.sala('anfitrion');S=M.sala(pref.solo);S.jefe=o.id;M.entra(S,o.id,pref.nombre);marcas={};vista='sala';history.replaceState(null,'',location.pathname+location.search);conecta();cambia()},
- unirme(){if(!nombreOk())return;const c=$('#cod').value.trim();if(!/^\d{5}$/.test(c)){$('#cod').focus();return avisa('El código tiene cinco cifras.')}olvida();o=Red.sala('invitado',c);S=V=null;marcas={};codIni='';vista='sala';history.replaceState(null,'',location.pathname+location.search);guarda();conecta()},
+ tele(){const c=$('#cod').value.trim();if(!/^\d{5}$/.test(c)){$('#cod').focus();return avisa('Escribe el código de la sala que quieres ver.')}olvida();o={...Red.sala('invitado',c),tele:true};S=V=null;marcas={};codIni='';vista='sala';document.documentElement.requestFullscreen?.().catch(()=>{});history.replaceState(history.state,'',location.pathname+location.search);guarda();conecta()},
+ crear(){if(!nombreOk())return;olvida();o=Red.sala('anfitrion');S=M.sala(pref.solo);S.jefe=o.id;M.entra(S,o.id,pref.nombre);marcas={};vista='sala';history.replaceState(history.state,'',location.pathname+location.search);conecta();cambia()},
+ unirme(){if(!nombreOk())return;const c=$('#cod').value.trim();if(!/^\d{5}$/.test(c)){$('#cod').focus();return avisa('El código tiene cinco cifras.')}olvida();o=Red.sala('invitado',c);S=V=null;marcas={};codIni='';vista='sala';history.replaceState(history.state,'',location.pathname+location.search);guarda();conecta()},
  practica(){o=null;S=M.sala(pref.solo);M.entra(S,'yo',pref.nombre||'Jugador');BOTS.forEach((n,i)=>M.entra(S,'bot'+i,n,true));if(pref.numsSolo)M.trae(S,'yo','numeros',pref.nums);marcas={};empieza()},
  vuelve(){const d=pendiente();if(d)retoma(d)},
  empieza(){const f=o?M.esperan(S,p=>red.conectado(p)):[];if(f.length)return avisa(`Falta el OK de ${f.map(j=>j.nombre).join(', ')}.`+(S.fase==='fin'?'':' También puedes quitar a quien no juegue.'));empieza()},
  listo(){pide({a:'listo',si:!V.jug[V.yo.i].listo})},
  sala(){if(solo())return deja();M.alSala(S);vista='sala';cambia()},
- saca(){if(!S.previa)tirar()},cierre(){M.despide(S);cambia()},fuera(){seguro='salir';ACC.salir()},
+ saca(){if(!S.previa)tirar()},cierre(){M.despide(S);cambia()},fuera(){sale()},
  salta(){const t=Date.now();if(S.previa&&!S.previa.cuenta)S.previa.hasta=t;else if(S.canto&&!S.canto.visto)S.canto.revisa=t;else if(S.canto)S.canto.hasta=t;pulso()},pausa(){S.pausa=!S.pausa;proxima=Date.now()+1200;cambia()},
  corta(){if(seguro!=='corta'){seguro='corta';return}seguro='';if(solo())return deja();M.alSala(S);vista='sala';cambia()},
  canta(d){const t=d.t;if(V.canto&&!M.premio(V.yo.cartones,V.bolas,t,V.figura))return avisa(`Todavía no tienes ${t==='linea'?'línea':'bingo'}.`);pide({a:'canta',tipo:t})},
@@ -283,12 +301,13 @@ const ACC={
  mis(d){pide({a:'cartones',n:+d.t})},pestana(d){pestana=d.t},
  modo(d){pref.solo={...pref.solo,modo:d.t};guardaPref();if(S){if(S.ops.modo!==d.t)M.sinOk(S);S.ops.modo=d.t;cambia()}},
  quita(d){const k='q'+d.i;if(seguro!==k){seguro=k;return}seguro='';const j=S.jug[d.i];if(j){red?.echa(j.pid);M.sale(S,j.pid);cambia()}},
- salir(){if(seguro!=='salir'){seguro='salir';return}if(o){if(S)red?.cierra();else red?.adios()}aviso='';deja()},
+ salir:preguntaSalir,sale(){$('#salida').close();sale()},queda(){$('#salida').close()},
  async copiar(){const u=location.protocol==='file:'?'':location.href.replace(/#.*/,'')+'#s='+o.cod,t=`Vente al bingo. Código de la sala: ${o.cod}`;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'Bingo Familiar',text:t,...(u?{url:u}:{})});else{await navigator.clipboard.writeText(u||t);avisa(u?'Enlace copiado.':'Código copiado.')}}catch(e){if(e?.name!=='AbortError')avisa('No se ha podido copiar. Diles el código: '+o.cod)}},
  instalar(){const i=instala;instala=null;i?.prompt()}};
 function marca(n,k){if(!V.bolas.includes(n))return avisa(`El ${n} todavía no ha salido.`);const l=marcas.m[k],i=l.indexOf(n);i<0?l.push(n):l.splice(i,1);if(i<0)nota(700,0,.06,.08,'sine');guarda()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[data-n]');if(!b||b.disabled)return;ctx();const d=b.dataset;
  if(d.n)marca(+d.n,+d.k);else{if(d.a!==seguro&&d.a!=='quita')seguro='';ACC[d.a]?.(d)}pintar()});
+document.addEventListener('click',()=>historial());
 document.addEventListener('change',ev=>{const q=ev.target.dataset?.m;if(q){const t=ev.target.value;if(q==='marcar')ACC.marcar({t});else{ev.target.value=V.yo.trae;if(t==='editar')abreNumeros();else if(t!==V.yo.trae)pide({a:'trae',m:t,...(t==='numeros'?{nums:V.yo.nums}:{})})}return pintar()}
  const k=ev.target.dataset?.o;if(!k)return;const v=['marcado','figura','cambio'].includes(k)?ev.target.value:+ev.target.value;pref.solo={...pref.solo,[k]:v};guardaPref();if(S){S.ops[k]=v;if(k!=='ritmo'&&k!=='marcado')M.sinOk(S);if(k==='ritmo'){proxima=Date.now()+v*1000;if(!v)S.pausa=false}cambia()}else pintar()});
 document.addEventListener('input',ev=>{if(ev.target.id==='nombre'){pref.nombre=ev.target.value.trim();guardaPref()}});
