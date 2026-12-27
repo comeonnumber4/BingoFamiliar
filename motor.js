@@ -105,7 +105,7 @@ function empieza(S,con=()=>true){
  S.resultadoLiga=null;S.idRonda=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16).padStart(8,'0')).join('');S.orden=baraja(Array.from({length:90},(_,i)=>i+1));S.n=0;S.ronda++;S.fase='juego';S.pausa=false;S.linea=S.bingo=S.canto=S.amarre=null;sinOk(S);
  const r=bote(S.ops,S.jug.reduce((n,j)=>n+j.paga,0),S.racha);S.bote=r&&{...r,precio:S.ops.precio}}
 // Los números con frase la dicen al azar, más o menos una de cada tres veces. Lo decide el bombo para que todos vean y oigan lo mismo
-function saca(S,ahora=Date.now()){if(S.fase!=='juego'||S.canto||S.n>=90)return 0;S.dicho=azar(CADA)?-1:azar(60);const b=S.orden[S.n++];if(competicion(S))corte(S,ahora);else{amarra(S);reves(S,ahora)}return b}
+function saca(S,ahora=Date.now()){if(S.fase!=='juego'||S.canto||S.n>=90)return 0;S.dicho=(S.ops.locutor==='original'||!azar(CADA))?azar(60):-1;const b=S.orden[S.n++];if(competicion(S))corte(S,ahora);else{amarra(S);reves(S,ahora)}return b}
 const competicion=S=>['supervivencia','flash'].includes(S.ops.modo);
 function corte(S,t){
  S.amarre={n:S.n,l:[]};

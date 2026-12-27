@@ -45,15 +45,22 @@ const Locutor={
 if(typeof module!=='undefined')module.exports=Locutor;
 
 Object.assign(Locutor,{
- estilos:[['familiar','Familiar'],['clasico','Clásico'],['humor','Humorístico'],['rapido','Rápido']],
+ originales:{"1": ["El más pequeño"], "2": ["El patito"], "3": ["El revés de la E"], "4": ["La silla"], "5": ["Por el culo te la hinco", "¡Choca esos cinco!"], "7": ["El de la suerte"], "8": ["El bizcocho"], "10": ["El de Maradona"], "11": ["Las dos piernas"], "13": ["El de la mala suerte"], "15": ["La niña bonita"], "18": ["La mayoría de edad"], "20": ["¿Adónde?"], "22": ["Los dos patitos"], "25": ["Navidad"], "30": ["La edad de Cristo menos tres"], "33": ["La edad de Cristo"], "44": ["Las dos sillas"], "55": ["Los dos cincos"], "60": ["La jubilación anticipada"], "66": ["Las dos cerezas"], "67": ["Six! Seven!"], "69": ["Arriba y abajo", "El erótico"], "77": ["Las dos banderas"], "86": ["La mierda"], "88": ["Las dos gordas"], "90": ["El abuelo"]},
+ estilos:[['original','Original (bromas para adultos)'],['familiar','Familiar'],['clasico','Clásico'],['humor','Humorístico'],['rapido','Rápido']],
  bromas:['¡Ese estaba escondido!','¡Que nadie mire al vecino!','¡A ver quién lo tenía!','¡Por fin se ha decidido a salir!','¡Este venía andando!','¡Que no se escape!','¡El bombo se ha levantado generoso!','¿Quién le ha dado cuerda al bombo?'],
  frase(n,d,e,lista){
+  if(e==='original'&&n&&d>=0){
+   const opciones=this.originales[n];
+   if(!opciones)return '';
+   return opciones[d%opciones.length]
+  }
   if(e==='rapido'||d<0||!n)return '';
   if(e==='humor'&&d%2)return this.bromas[(n+d)%this.bromas.length];
   if(e==='clasico'&&![1,2,4,7,8,11,12,15,18,22,25,33,44,55,66,77,90].includes(n))return '';
   return lista[n-1][d%lista[n-1].length]
  },
  apertura(x){const e=x.ops.locutor;
+  if(e==='original')return this.antes(x.ronda,x.turno);
   if(e==='rapido')return '';
   if(e==='clasico')return 'Cartones preparados. Comienza la partida.';
   if(x.ops.breve!==false)return e==='humor'?'¡Ojos al cartón, que el bombo no espera!':'¡Cartones listos! Vamos a jugar.';

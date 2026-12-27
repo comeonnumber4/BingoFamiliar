@@ -1,4 +1,6 @@
-# Bingo Familiar 2.4 - Tablero completo en PC
+# Bingo Familiar 2.5 - Locutor original
+
+Antes de empezar, abre Locutor y selecciona Original (bromas para adultos). Recupera la bienvenida y las frases de 27 bolas de la primera entrega disponible. Las otras 63 se cantan sin frases. Pulsa la bola para repetir el dicho.
 
 En horizontal, abre Ajustes de partida para cambiar el ritmo, el marcado o la voz. Al cerrar los ajustes vuelves al tablero. En grupos grandes solo se desplaza la lista de jugadores.
 

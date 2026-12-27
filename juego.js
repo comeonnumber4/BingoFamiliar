@@ -693,8 +693,8 @@ const ACC={
  invita:Espectaculo.invita,repaso:Espectaculo.repaso,
 
  sonido:audioPanel,
- prueba(){golpe();di(Locutor.numero(22,estilo(),Locutor.frase(22,1,estilo(),Frases)),false,true)},
- repite(){const n=V?.bolas.at(-1);if(n&&!V.canto){avisa('Última bola · '+n);di('El '+n,false,true)}},
+ prueba(){golpe();const n=estilo()==='original'?10:22;di(Locutor.numero(n,estilo(),Locutor.frase(n,1,estilo(),Frases)),false,true)},
+ repite(){const n=V?.bolas.at(-1);if(n&&!V.canto){avisa('Última bola · '+n);di(estilo()==='original'?Locutor.numero(n,estilo(),frase()):'El '+n,false,true)}},
 
  temas:abreTemas,tema(d){pref.tema=d.t;guardaPref();ponTema();abreTemas()},fiesta:quitaFiesta,
  ajustesPanel(){const b=$('.abreMando'),abre=b.getAttribute('aria-expanded')!=='true';
