@@ -43,3 +43,21 @@ const Locutor={
  // n: turno más bola, igual en todas las pantallas
  anima(n){return n%2?'':this.tension[n/2%this.tension.length]}};
 if(typeof module!=='undefined')module.exports=Locutor;
+
+Object.assign(Locutor,{
+ estilos:[['familiar','Familiar'],['clasico','Clásico'],['humor','Humorístico'],['rapido','Rápido']],
+ bromas:['¡Ese estaba escondido!','¡Que nadie mire al vecino!','¡A ver quién lo tenía!','¡Por fin se ha decidido a salir!','¡Este venía andando!','¡Que no se escape!','¡El bombo se ha levantado generoso!','¿Quién le ha dado cuerda al bombo?'],
+ frase(n,d,e,lista){
+  if(e==='rapido'||d<0||!n)return '';
+  if(e==='humor'&&d%2)return this.bromas[(n+d)%this.bromas.length];
+  if(e==='clasico'&&![1,2,4,7,8,11,12,15,18,22,25,33,44,55,66,77,90].includes(n))return '';
+  return lista[n-1][d%lista[n-1].length]
+ },
+ apertura(x){const e=x.ops.locutor;
+  if(e==='rapido')return '';
+  if(e==='clasico')return 'Cartones preparados. Comienza la partida.';
+  if(x.ops.breve!==false)return e==='humor'?'¡Ojos al cartón, que el bombo no espera!':'¡Cartones listos! Vamos a jugar.';
+  return e==='humor'?this.antes(x.ronda,x.turno):this.inicio[x.turno%this.inicio.length]
+ },
+ numero(n,e,f){return e==='rapido'?String(n):[String(n),f||(n>9?String(n).split('').join(', '):'')].filter(Boolean).join('. ')}
+});

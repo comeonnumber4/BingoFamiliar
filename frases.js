@@ -1,33 +1,5 @@
 // Frases de los números. Una línea por número: «número – frase». Si hay varias, separadas por « / », sale una al azar.
-// Los números que no están se cantan sin frase.
-const Frases=Array.from({length:90},()=>[]);
-for(const l of `1 – El más pequeño
-2 – El patito
-3 – El revés de la E
-4 – La silla
-5 – Por el culo te la hinco / ¡Choca esos cinco!
-7 – El de la suerte
-8 – El bizcocho
-10 – El de Maradona
-11 – Las dos piernas
-13 – El de la mala suerte
-15 – La niña bonita
-18 – La mayoría de edad
-20 – ¿Adónde?
-22 – Los dos patitos
-25 – Navidad
-30 – La edad de Cristo menos tres
-33 – La edad de Cristo
-44 – Las dos sillas
-55 – Los dos cincos
-60 – La jubilación anticipada
-66 – Las dos cerezas
-67 – Six! Seven!
-69 – Arriba y abajo / El erótico
-77 – Las dos banderas
-86 – La mierda
-88 – Las dos gordas
-90 – El abuelo`.split('\n')){const [,n,t]=l.match(/^(\d+) – (.+)$/)||[];if(n>0&&n<91)Frases[n-1]=t.split(' / ')}
+const Frases=[['El más pequeño'], ['El patito'], ['La E del revés'], ['La silla'], ['¡Choca esos cinco!'], ['El caracol'], ['El de la suerte'], ['El bizcocho'], ['El globo'], ['Un diez en bingo'], ['Las dos piernas'], ['Las doce campanadas'], ['Hoy da suerte'], ['San Valentín'], ['La niña bonita'], ['Dulces dieciséis'], ['El uno y el siete'], ['La mayoría de edad'], ['A un paso del veinte'], ['Dos decenas'], ['¡Blackjack!'], ['Los dos patitos'], ['El día del libro'], ['Nochebuena'], ['Navidad'], ['El patito y el caracol'], ['El pato con bastón'], ['Los inocentes'], ['Febrero de bisiesto'], ['Tres decenas'], ['Fin de año'], ['Los dientes de una sonrisa'], ['La edad de Cristo'], ['El prefijo de España'], ['Tres y cinco, ¡qué brinco!'], ['Seis por seis'], ['La temperatura del cuerpo'], ['¡Qué calor!'], ['A las puertas del cuarenta'], ['Las cuarenta'], ['La silla y el lápiz'], ['Seis por siete'], ['La silla y el tres'], ['Las dos sillas'], ['Tres cuartos de hora'], ['La silla y el caracol'], ['La silla y el bastón'], ['Dos días en horas'], ['Siete al cuadrado'], ['Medio siglo'], ['El área misteriosa'], ['Las semanas del año'], ['Cinco y tres, míralo otra vez'], ['Seis por nueve'], ['Los dos cincos'], ['Siete por ocho'], ['Cinco y siete, ¡menudo banquete!'], ['Dos minutos para la hora'], ['Un minuto para la hora'], ['Una hora en minutos'], ['Una hora y un minuto'], ['El caracol y el pato'], ['Siete por nueve'], ['Las casillas del ajedrez'], ['El de la jubilación'], ['Las dos cerezas'], ['¡Seis y siete!'], ['El caracol y el bizcocho'], ['Arriba y abajo'], ['Siete decenas'], ['El bastón y el lápiz'], ['Tres días en horas'], ['El bastón y el tres'], ['El bastón y la silla'], ['Tres cuartos de cien'], ['El bastón y el caracol'], ['Las dos banderas'], ['El bastón y el ocho'], ['El vecino del ochenta'], ['La vuelta al mundo'], ['Nueve por nueve'], ['El ocho y el pato'], ['El ocho y el tres'], ['Siete docenas'], ['El ocho y la mano'], ['El ocho y el caracol'], ['El ocho y el bastón'], ['Las teclas del piano'], ['El penúltimo del bombo'], ['El abuelo']];
 // Lo que puede soltar cada jugador durante la partida, una frase por línea (hasta 36)
 const Dichos=`¡Ese lo tengo!
 ¡Me falta uno!
