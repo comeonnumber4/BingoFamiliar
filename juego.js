@@ -304,6 +304,196 @@ const zonaFin=()=>{if(V.fase==='adios')return`<div class="velo"><div class="caja
 // Solo se toca el trozo de pantalla que cambia, para no cortar animaciones ni perder el foco
 const antes={};function pon(id,h){const d=$('#'+id);if(d&&antes[id]!==h){antes[id]=h;const a=d.contains(document.activeElement)?document.activeElement.dataset:null;d.innerHTML=h;if(a)(a.n?d.querySelector(`[data-n="${a.n}"][data-k="${a.k}"]`):a.a?d.querySelector(`[data-a="${a.a}"]${a.t?`[data-t="${a.t}"]`:''}`):null)?.focus({preventScroll:true})}}
 let capa='';function base(k,h){if(capa===k)return;capa=k;for(const x in antes)delete antes[x];$('#app').innerHTML=h;document.body.className='v-'+k.split(' ')[0];mira?.disconnect();if($('#zcar'))mira?.observe($('#zcar'));scrollTo(0,0)}
+let door=null
+function closeDoor(){
+ if(door){door.stop();door=null}
+}
+function number40(){
+ let n
+ do{n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=4294000000)
+ return String(n%1000000).padStart(6,'0')
+}
+function pretty40(pin){return pin.slice(0,3)+' '+pin.slice(3)}
+let lobbyKey='',lastDoor=''
+function hostingB(){return !!(o&&S&&o.rol==='anfitrion'&&vista==='sala'&&V?.fase==='sala')}
+function syncDoor(){
+ if(hostingB()){
+  if(lobbyKey!==o.cod){lobbyKey=o.cod;renew40()}
+  show40()
+ }else{
+  lobbyKey=''
+  if(door&&(door.owner||vista!=='online'))closeDoor()
+  if(vista!=='online')$('#acceso29')?.close()
+ }
+}
+function modalB(html){
+ let dialog=$('#acceso29')
+ if(!dialog){
+  dialog=document.createElement('dialog');dialog.id='acceso29';dialog.setAttribute('aria-label','Acceso a la sala')
+  dialog.addEventListener('cancel',ev=>{ev.preventDefault();if(!door?.owner)cancel40()})
+  document.body.append(dialog)
+ }
+ dialog.innerHTML=html
+ if(!dialog.open)dialog.showModal()
+}
+function cancel40(){closeDoor();$('#acceso29')?.close()}
+function renew40(){
+ if(!hostingB())return
+ if(!crypto.subtle||typeof WebSocket==='undefined')return avisa('Abre el juego por HTTPS')
+ startDoor(true,number40())
+}
+function show40(){
+ if(!hostingB())return
+ const active=door?.ready&&door.owner,number=active?pretty40(door.pin):door?'··· ···':'Renovar'
+ for(let b of document.querySelectorAll('[data-number29]'))b.textContent=number
+ if($('#time29'))$('#time29').textContent=active?'Caduca en '+Math.max(1,Math.ceil((door.end-Date.now())/60000))+' min':door?'Conectando…':'Código caducado'
+ const g=door&&[...door.guests.values()].find(x=>x.name&&!x.answer)
+ if(!g){lastDoor='';$('#acceso29')?.close();return}
+ if(g.id===lastDoor&&$('#acceso29')?.open)return
+ lastDoor=g.id
+ modalB('<h2>'+esc(g.name)+'</h2><p>'+(g.tv?'Quiere ver la partida en TV.':'Quiere jugar al bingo.')+'</p><p>Comprueba que esta referencia aparece en su pantalla.</p><div class="big40">'+g.check+'</div><div class="bt"><button class="p" data-door="yes">Aceptar</button><button data-door="no">Rechazar</button></div>')
+}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-door]');if(!b)return
+ const k=b.dataset.door
+ if(k==='cancel')return cancel40()
+ if(!hostingB())return
+ if(k==='new'||k==='copy'&&!door)return renew40()
+ if(k==='copy'){
+  if(!door.ready)return
+  try{await navigator.clipboard.writeText(door.pin);avisa('Número copiado');if($('#time29'))$('#time29').textContent='Número copiado'}
+  catch{avisa('Comparte las seis cifras que ves en pantalla.')}
+ }else if(k==='yes'||k==='no')door?.decide(lastDoor,k==='yes')
+})
+function startDoor(owner,pin,tvMode=false){
+ closeDoor()
+ if(typeof crypto==="undefined"||!crypto.subtle||typeof WebSocket==='undefined')return avisa('Abre el juego por HTTPS')
+ const enc=new TextEncoder(),dec=new TextDecoder(),sub=crypto.subtle
+ const topic='bf29/access/'+pin,id=Red.randomHex(),guests=new Map()
+ const start=Date.now(),end=start+(owner?600000:90000)
+ let wires=[],timer,readyAt=0,rx=Promise.resolve(),active=true,remote=null,local=null,next=0,attempts=[],approved=false
+ const d=door={owner,pin,id,guests,start,end,ready:false,warn:'',stop,decide}
+ function stop(){active=false;clearInterval(timer);for(let w of wires)w.close()}
+ function finish(message){
+  if(!active)return
+  closeDoor()
+  if(owner){show40();return}
+  modalB('<h2>'+esc(message)+'</h2><button data-door="cancel">Volver</button>')
+ }
+ function send(type,to,content){
+  if(!active)return
+  let data=enc.encode(JSON.stringify({type,to,from:id,content}))
+  for(let w of wires)w.send(topic,data)
+ }
+ async function keys(){
+  let pair=await sub.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey'])
+  return {key:pair.privateKey,pub:await sub.exportKey('jwk',pair.publicKey)}
+ }
+ async function agree(mine,other,guest,leader){
+  const pk=await sub.importKey('jwk',other,{name:'ECDH',namedCurve:'P-256'},false,[])
+  const key=await sub.deriveKey({name:'ECDH',public:pk},mine.key,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+  const pair=owner?[other,mine.pub]:[mine.pub,other]
+  const tag=[topic,guest,leader,...pair.map(p=>p.x+'.'+p.y)].join('/')
+  const fp=new Uint8Array(await sub.digest('SHA-256',enc.encode(tag)))
+  return {key,tag,check:Array.from(fp.slice(0,4),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase().replace(/^(.{4})/,'$1 ')}
+ }
+ async function seal(g,kind,value){
+  let iv=crypto.getRandomValues(new Uint8Array(12))
+  let bytes=await sub.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(g.tag+'/'+kind)},g.key,enc.encode(JSON.stringify(value)))
+  return Array.from(iv).concat(Array.from(new Uint8Array(bytes)))
+ }
+ async function unseal(g,kind,v){
+  if(!Array.isArray(v)||v.length>512)throw Error()
+  return JSON.parse(dec.decode(await sub.decrypt({name:'AES-GCM',iv:new Uint8Array(v.slice(0,12)),additionalData:enc.encode(g.tag+'/'+kind)},g.key,new Uint8Array(v.slice(12)))))
+ }
+ async function decide(who,yes){
+  let g=guests.get(who)
+  if(!owner||!active||!g||!g.name||g.answer||g.busy||!hostingB())return
+  g.busy=true
+  try{
+   g.answer=await seal(g,'answer',yes?{room:o.cod}:{denied:true})
+   send('answer',who,g.answer);show40()
+  }catch(err){g.busy=false;d.warn='No se pudo responder. Inténtalo otra vez.';show40()}
+ }
+ async function handle(p){
+  if(!active||!p||p.from===id||!/^[a-f0-9]{32}$/.test(p.from)||p.to!==id&&p.to!=='*')return
+  const {type,content,from}=p
+  if(owner){
+   if(type==='probe'){if(d.ready||id<from)send('occupied',from,1);return}
+   if(type==='occupied'&&p.to===id){renew40();return}
+   if(!d.ready||!hostingB())return
+   let g=guests.get(from)
+   if(type==='knock'){
+    if(!g){
+     attempts=attempts.filter(t=>Date.now()-t<60000)
+     if(attempts.length>=24||guests.size>=32){send('busy',from,1);return}
+     attempts.push(Date.now())
+     const mine=await keys()
+     g=Object.assign(await agree(mine,content,from,id),{id:from,pub:mine.pub,until:Date.now()+95000})
+     if(!active)return
+     guests.set(from,g)
+    }
+    send('hello',from,g.pub)
+   }else if(type==='request'&&g){
+    if(g.answer){send('answer',from,g.answer);return}
+    if(!g.name){
+     let info=await unseal(g,'request',content)
+     g.tv=!!info.tv;g.name=String(info.name||'Jugador').slice(0,14)
+     show40()
+    }
+   }
+  }else if(type==='busy'&&!remote)finish('Demasiadas solicitudes. Prueba en un minuto.')
+  else if(type==='hello'&&local){
+   if(remote){if(remote.id!==from)finish('Hay dos salas con ese número. Pide un código nuevo.');return}
+   remote=Object.assign(await agree(local,content,id,from),{id:from})
+   remote.request=await seal(remote,'request',{name:tvMode?'Televisión':pref.nombre,tv:tvMode})
+   send('request',from,remote.request)
+   if(active)modalB('<small>SALA '+pretty40(pin)+'</small><h2>Esperando permiso</h2><p>Compara esta referencia con el anfitrión. No tienes que escribirla.</p><div class="big40">'+remote.check+'</div><button class="dark" data-door="cancel">Cancelar</button>')
+  }else if(remote&&from===remote.id&&type==='answer'){
+   let info=await unseal(remote,'answer',content)
+   if(!active||approved)return
+   if(info.denied)return finish('El anfitrión rechazó la solicitud')
+   if(/^[a-f0-9]{32}$/.test(info.room)){approved=true;cancel40();if(vista!=='online'||!$('#cod'))return;$('#cod').value=info.room;ACC[tvMode?'tele':'unirme']();pintar()}
+  }
+ }
+ function changed(){
+  if(!active)return
+  if(wires.some(w=>w.online)){
+   if(owner){send('probe','*',1);if(!readyAt)readyAt=Date.now()+800}
+   else if(local)send('knock','*',local.pub)
+  }else{readyAt=0;d.ready=false}
+  if(owner)show40()
+ }
+ function tick(){
+  if(!active)return
+  let now=Date.now()
+  if(now>=d.end)return finish('La solicitud ha caducado')
+  if(owner){
+   if(readyAt&&now>=readyAt)d.ready=true
+   for(let [k,g] of guests)if(g.until<now)guests.delete(k)
+   show40()
+  }else{
+   if(!remote&&now-start>20000)return finish(wires.some(w=>w.online)?'No se encontró la sala. Revisa el número.':'No se pudo conectar a MQTT')
+   if(now>=next&&local){
+    next=now+2300
+    if(!remote)send('knock','*',local.pub)
+    else if(remote.request)send('request',remote.id,remote.request)
+   }
+  }
+ }
+ if(!owner){
+  modalB('<h2>Buscando la sala</h2><div class="big40">'+pretty40(pin)+'</div><button class="dark" data-door="cancel">Cancelar</button>')
+  keys().then(k=>{local=k;tick()}).catch(()=>finish('No se pudo iniciar el cifrado'))
+ }
+ wires=Red.brokers.map(url=>Red.mqttWire(url,topic,bytes=>{
+  if(bytes.length>2048)return
+  rx=rx.then(()=>handle(JSON.parse(dec.decode(bytes)))).catch(()=>{})
+ },changed))
+ timer=setInterval(tick,400)
+ if(owner)show40()
+}
+
+
 function limpiaClave(v){
  let t=String(v||'').trim().replace(/\*\*/g,'')
  let m=t.match(/#s=([^\s&]+)/i)
@@ -312,22 +502,22 @@ function limpiaClave(v){
 function bloques(c){return c.match(/.{1,4}/g)?.join('-')||''}
 function estadoClave(){
  const campo=$('#cod');if(!campo)return
- let c=limpiaClave(campo.value),valida=/^[a-f0-9]{32}$/.test(c)
- $('#gruposB').innerHTML=Array.from({length:8},(_,k)=>{
- let v=c.slice(k*4,k*4+4).toUpperCase()
- return '<b class="'+(v.length===4?'listoB':Math.floor(c.length/4)===k?'activoB':'')+'">'+esc((v+'····').slice(0,4))+'</b>'
- }).join('')
- $('#cantidadB').textContent=/[^a-f0-9]/.test(c)?'Solo números y letras de A a F':c.length>32?'Sobran '+(c.length-32)+' caracteres':valida?'Clave completa · 32 de 32':c.length+' de 32 · Faltan '+(32-c.length)
+ let c=limpiaClave(campo.value),larga=/^[a-f0-9]{32}$/.test(c),valida=larga||/^\d{6}$/.test(c)
+ $('#gruposB').textContent=larga?'Invitación privada':pretty40((c.replace(/[^0-9]/g,'')+'······').slice(0,6))
+
+
+
+ $('#cantidadB').textContent=larga?'Enlace listo':valida?'Código completo':/[^0-9]/.test(c)||c.length>6?'Revisa el código o pega la invitación completa':c.length+' de 6 cifras'
  for(let b of document.querySelectorAll('[data-a="tele"],[data-a="unirme"]'))b.disabled=!valida
 }
 function accesoB(){
  return `<div class="menu sala accesoB"><h2>${codIni?'Invitación recibida':'Jugar en familia'}</h2>
  <label>Tu nombre<input id="nombre" maxlength="16" autocomplete="nickname" value="${esc(pref.nombre)}"></label>
  ${codIni?'':'<button class="p" data-a="crear">Crear sala</button>'}
- <label>Clave o enlace de invitación<input id="cod" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Pega el enlace o escribe la clave" value="${esc(codIni)}"></label>
+ <label>Código de seis cifras o enlace<input id="cod" inputmode="numeric" type="text" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Escribe el número o pega el enlace" value="${esc(codIni)}"></label>
  <div id="gruposB"></div><small id="cantidadB" aria-live="polite"></small>
  <div class="editaB"><button data-b="pega">Pegar</button><button data-b="borra">⌫ Borrar</button><button data-b="limpia">Limpiar</button></div>
- <div id="teclasB">${Array.from('1234567890ABCDEF',v=>'<button data-b="'+v+'">'+v+'</button>').join('')}</div>
+ <div id="teclasB">${Array.from('1234567890',v=>'<button data-b="'+v+'">'+v+'</button>').join('')}</div>
  <button class="p" data-a="unirme">Unirme a la sala</button><button data-a="tele">Ver la sala en una tele</button></div>`
 }
 document.addEventListener('input',e=>{if(e.target.id==='cod')estadoClave()})
@@ -343,7 +533,7 @@ document.addEventListener('click',async e=>{
  if(k==='pega'){
   try{let t=await navigator.clipboard.readText();if(!t)throw Error();campo.value=t}
   catch{campo.focus();campo.select();$('#cantidadB').textContent='Mantén pulsado el campo y elige Pegar';return}
- }else campo.value=k==='limpia'?'':k==='borra'?v.slice(0,-1):v.length<32?v+k:v
+ }else campo.value=k==='limpia'?'':k==='borra'?v.slice(0,-1):v.length<6?v+k:v
  estadoClave()
 })
 
@@ -351,25 +541,25 @@ function pintar(){
  const dc=$('#campeonato[open]');if(dc&&V&&dc.dataset.fase!==V.fase)dc.close();
  document.documentElement.classList.toggle('facil',facil());
  document.documentElement.classList.toggle('quieto',facil()&&pref.quieto!==false);
- avisarFacil();if(V?.fase==='juego'){$('#copias[open]')?.close();$('#liga[open]')?.close()}if(V?.fase!=='fin')$('#repaso[open]')?.close();if(V?.fase!=='sala')$('#invitarQR[open]')?.close();pinta();historial()}
+ avisarFacil();if(V?.fase==='juego'){$('#copias[open]')?.close();$('#liga[open]')?.close()}if(V?.fase!=='fin')$('#repaso[open]')?.close();if(V?.fase!=='sala')$('#invitarQR[open]')?.close();pinta();syncDoor();historial()}
 function pinta(){
  if(vista==='menu'){const p=pendiente();base('menu','<div id="z"></div>');
-  pon('z',guirnalda()+`<div class="menu"><h1>Bingo Familiar</h1><p>2.8 · Salas MQTT cifradas</p><div class="heroes">${[22,7,0,15,90].map(n=>n?bola(n,'hero'):bombo()).join('')}</div>${aviso?`<p class="av" role="status">${aviso}</p>`:''}
-  <div class="bt">${p?`<button class="p" data-a="vuelve">${p.o?`Volver a la sala ${p.o.cod.slice(0,6)}`:'Continuar partida'}</button>`:''}<button class="${p?'':'p'}" data-a="online">Jugar en familia</button><button data-a="solo">Practicar con la máquina</button><button data-a="liga">Liga y perfiles</button>${botonCopa()}${etiquetaFacil()}<button data-a="reglas">Reglas</button><button data-a="temas">Tema</button><button data-a="sonido">Locutor</button>${instala?'<button data-a="instalar">Instalar en este dispositivo</button>':''}</div>${web&&!suelta&&!instala&&(iphone||android)?`<p class="ios">${iphone?'Para instalarlo con su icono: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio».':'Para instalarlo con su icono: abre el menú ⋮ de Chrome y toca «Instalar aplicación» o «Añadir a pantalla de inicio».'}</p>`:''}</div>`)}
+  pon('z',guirnalda()+`<div class="menu"><h1>Bingo Familiar</h1><p>2.9 · Salas MQTT cifradas</p><div class="heroes">${[22,7,0,15,90].map(n=>n?bola(n,'hero'):bombo()).join('')}</div>${aviso?`<p class="av" role="status">${aviso}</p>`:''}
+  <div class="bt">${p?`<button class="p" data-a="vuelve">${p.o?`Volver a mi sala`:'Continuar partida'}</button>`:''}<button class="${p?'':'p'}" data-a="online">Jugar en familia</button><button data-a="solo">Practicar con la máquina</button><button data-a="liga">Liga y perfiles</button>${botonCopa()}${etiquetaFacil()}<button data-a="reglas">Reglas</button><button data-a="temas">Tema</button><button data-a="sonido">Locutor</button>${instala?'<button data-a="instalar">Instalar en este dispositivo</button>':''}</div>${web&&!suelta&&!instala&&(iphone||android)?`<p class="ios">${iphone?'Para instalarlo con su icono: abre esta página en Safari, toca Compartir y luego «Añadir a pantalla de inicio».':'Para instalarlo con su icono: abre el menú ⋮ de Chrome y toca «Instalar aplicación» o «Añadir a pantalla de inicio».'}</p>`:''}</div>`)}
  else if(vista==='online'){base('online','<div id="z"></div>');
   pon('z',cab('<button data-a="temas">Tema</button><button data-a="reglas">Reglas</button>','',ATRAS)+accesoB());estadoClave()}
  else if(vista==='solo'){base('solo','<div id="z"></div>');
   pon('z',cab('<button data-a="sonido">Locutor</button><button data-a="reglas">Reglas</button>','Practicar',ATRAS)+`<main class="hoja"><p class="lema">Juegas contra ${BOTS.slice(0,2).join(', ')} y ${BOTS[2]}.</p>${ajustes(pref.solo,M.bote(pref.solo,4*pref.solo.cartones))}<div class="bt pie"><button data-a="numeros">Mis números${pref.numsSolo?': sí':''}</button><button class="p" data-a="practica">Empezar</button></div></main>`)}
  else if(tele()&&['sala','juego'].includes(vista)){base('tele','<div id="zc"></div><div id="zb"></div><main><section id="zbola"></section><section id="zgen"></section><section id="zpan"></section></main><div id="zfin"></div>');
   const sala=!V||V.fase==='sala',dir=location.protocol==='file:'?'':location.host+location.pathname.replace(/index\.html$/,'');$('main').className=sala?'espera':'';
-  pon('zc',cab(`<button data-a="voz" aria-pressed="${conVoz()}">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="salir">Salir</button>`,sala?'Sala '+o.cod.slice(0,6):(V.pausa?'En pausa':modo(V.ops)==='clasico'?'Partida '+V.ronda:MODOS[modo(V.ops)][0])+' · sala '+o.cod.slice(0,6)));pon('zb',banda());
-  if(sala)pon('zbola',`<div class="invita">${V?Espectaculo.qr():''}<div><p>${V&&Espectaculo.qr()?'Escanea el QR o introduce el código':dir?`Entra en <b>${esc(dir)}</b> y escribe este código`:'Abre el juego y escribe este código'}</p><strong class="claveB">${bloques(o.cod)}</strong><p>${V?'La partida empieza cuando lo decida quien lleva el bombo.':'Buscando la sala…'}</p></div></div>`);if(!sala)pintaBola();
+  pon('zc',cab(`<button data-a="voz" aria-pressed="${conVoz()}">${conVoz()?'Voz: sí':'Voz: no'}</button><button data-a="salir">Salir</button>`,sala?'Sala '+'privada':(V.pausa?'En pausa':modo(V.ops)==='clasico'?'Partida '+V.ronda:MODOS[modo(V.ops)][0])+' · sala '+'privada'));pon('zb',banda());
+  if(sala)pon('zbola',`<div class="invita">${V?Espectaculo.qr():''}<div><p>Escanea el QR privado o pide al anfitrión las seis cifras.</p><p>${V?'La partida empieza cuando lo decida quien lleva el bombo.':'Buscando la sala…'}</p></div></div>`);if(!sala)pintaBola();
   pon('zgen',!V?'':`${!sala&&V.bote?`<p class="premios">${M.conLinea(V)?`<span class="${V.linea?'ya':''}">Línea <b>${eur(V.bote.linea)}</b></span>${V.bote.doble!=null?`<span>Doble <b>${eur(V.bote.doble)}</b></span>`:''}`:''}<span>${M.conLinea(V)?'Bingo':'Premio'} <b>${eur(V.bote.bingo)}</b></span>${V.hucha?.hay&&V.bolas.length<=V.hucha.limite?`<span>Bote <b>${eur(V.hucha.hay)}</b></span>`:''}</p>`:''}${sala?gente():Espectaculo.ranking()}`);
   pon('zpan',sala?'':zonaPanel());pon('zfin',V?zonaFin():'')}
  else if(vista==='sala'){base('sala','<div id="zc"></div><div id="zb"></div><main class="hoja"><div id="zs"></div><div id="zg"></div><div id="zo"></div><div id="zp"></div></main>');
   const m=V&&mando();$('main').className='hoja '+(m?'jefe '+pestana:'');
   pon('zc',cab(botones()));pon('zb',banda());
-  pon('zs',`<div class="cod"><small>${m?'Código de la sala':'Estás en la sala'}</small><span class="claveB">${bloques(o.cod)}</span></div>${m?`<button data-a="invita">Invitar · QR</button><div class="pes">${[['gente',`Personas (${V.jug.length})`],['ajus','Ajustes']].map(([k,t])=>`<button data-a="pestana" data-t="${k}" aria-pressed="${pestana===k}">${t}</button>`).join('')}</div>`:`<p>${V?'Empezamos cuando todos deis el OK.':'Entrando…'}</p>`}`);
+  pon('zs',`${m?'<button class="num29" data-door="copy" aria-label="Copiar código de sala"><small>Código</small><span data-number29>··· ···</span></button>':'<div class="cod"><small>Sala familiar</small></div>'}${m?`<button data-a="invita">Invitar · QR</button><div class="pes">${[['gente',`Personas (${V.jug.length})`],['ajus','Ajustes']].map(([k,t])=>`<button data-a="pestana" data-t="${k}" aria-pressed="${pestana===k}">${t}</button>`).join('')}</div>`:`<p>${V?'Empezamos cuando todos deis el OK.':'Entrando…'}</p>`}`);
   pon('zg',V?`${V.yo?`<div class="pn fijo">${m||V.torneo?botonCopa():''}${mios('Mis cartones')}${casillas()}${m&&V.jug.length>1?'<button class="pasa" data-a="bombo">Bombo y relevo</button>':''}</div>`:''}<div class="pn"><h2>${V.jug.length===1?'1 persona':V.jug.length+' personas'}</h2>${gente(m)}</div>`:'');
   pon('zo',!V?'':m?ajustes(V.ops,V.bote):`<div class="pn"><h2>${MODOS[modo(V.ops)][0]}</h2><p>${MODOS[modo(V.ops)][1]}${modo(V.ops)==='expres'?` Figura: ${FIGURA[V.ops.figura]?.[0]||'sorpresa'}.`:''}</p><p>Ritmo ${RITMOS.find(r=>r[0]===V.ops.ritmo)?.[1].toLowerCase()}.</p>${resumen(V.ops,V.bote)}</div>`);
   pon('zp',m?`<div class="bt pie"><button class="${falta()?'':'p'}" data-a="empieza">${falta()>1?`Faltan ${falta()} por dar el OK`:falta()?`Falta el OK de ${esc(V.jug.find(j=>j.espera).nombre)}`:V.jug.length>1?'Empezar partida':'Empezar sin esperar a nadie'}</button></div>`:V?.yo?`<div class="bt pie">${botonOk()}</div>`:'')}
@@ -523,7 +713,7 @@ const Espectaculo=(()=>{
  }
  function invita(){
   let d=$('#invitarQR');if(!d){d=document.createElement('dialog');d.id='invitarQR';d.setAttribute('aria-label','Invitar a la sala');document.body.append(d)}
-  d.innerHTML=`<h2>Invitar a la sala</h2><p class="claveB">${bloques(o.cod)}</p><button data-b="copiar">Copiar clave</button>${qr()||'<p>Abre el juego en cada dispositivo y escribe el código de sala. El QR necesita una dirección web compartida.</p>'}${qr()?'<p>Escanea el código con la cámara del móvil.</p>':''}<form method="dialog" class="bt"><button type="button" class="p" data-a="copiar">${enlace()?'Compartir enlace':'Compartir código'}</button><button>Cerrar</button></form>`;d.showModal()
+  d.innerHTML=`<h2>Invitar a la sala</h2><div class="big40" data-number29></div><small id="time29"></small><div class="editaB"><button data-door="copy">Copiar número</button><button data-door="new">Renovar</button></div>${qr()||''}<p>El QR y el enlace privado permiten entrar sin pedir permiso.</p><form method="dialog" class="bt"><button type="button" class="p" data-a="copiar">Compartir invitación</button><button>Cerrar</button></form>`;d.showModal();show40()
  }
  function mezcla(j){
   cancelAnimationFrame(frame);
@@ -746,9 +936,9 @@ const ACC={
  menu(){vista='menu';codIni='';aviso=''},online(){aviso='';vista='online'},solo(){aviso='';vista='solo'},reglas,
  voz(){pref.voz=!conVoz();guardaPref();if(pref.voz)di('Voz activada');else window.speechSynthesis?.cancel()},
  bombo:eligeBombo,suplente(d){suplencia(d.t)},cede(d){cede(d.t);eligeBombo()},
- tele(){const c=limpiaClave($('#cod').value);if(!/^[a-f0-9]{32}$/.test(c)){$('#cod').focus();return avisa('Escribe el código de la sala que quieres ver.')}olvida();o={...Red.sala('invitado',c),tele:true};S=V=null;marcas={};codIni='';vista='sala';document.documentElement.requestFullscreen?.().catch(()=>{});history.replaceState(history.state,'',location.pathname+location.search);guarda();conecta()},
+ tele(){const c=limpiaClave($('#cod').value);if(/^\d{6}$/.test(c))return startDoor(false,c,true);if(!/^[a-f0-9]{32}$/.test(c)){$('#cod').focus();return avisa('Escribe el código de la sala que quieres ver.')}olvida();o={...Red.sala('invitado',c),tele:true};S=V=null;marcas={};codIni='';vista='sala';document.documentElement.requestFullscreen?.().catch(()=>{});history.replaceState(history.state,'',location.pathname+location.search);guarda();conecta()},
  crear(){if(!nombreOk())return;olvida();o=Red.sala('anfitrion');S=M.sala(pref.solo);S.jefe=o.id;Liga.asigna(S,M.entra(S,o.id,pref.nombre),Liga.perfil(pref.nombre).id);marcas={};vista='sala';history.replaceState(history.state,'',location.pathname+location.search);conecta();cambia()},
- unirme(){if(!nombreOk())return;const c=limpiaClave($('#cod').value);if(!/^[a-f0-9]{32}$/.test(c)){$('#cod').focus();return avisa('La clave tiene 32 caracteres.')}olvida();o=Red.sala('invitado',c);o.perfil=Liga.perfil(pref.nombre).id;o.alias=pref.nombre;S=V=null;marcas={};codIni='';vista='sala';history.replaceState(history.state,'',location.pathname+location.search);guarda();conecta()},
+ unirme(){if(!nombreOk())return;const c=limpiaClave($('#cod').value);if(/^\d{6}$/.test(c))return startDoor(false,c,false);if(!/^[a-f0-9]{32}$/.test(c)){$('#cod').focus();return avisa('Escribe las seis cifras.')}olvida();o=Red.sala('invitado',c);o.perfil=Liga.perfil(pref.nombre).id;o.alias=pref.nombre;S=V=null;marcas={};codIni='';vista='sala';history.replaceState(history.state,'',location.pathname+location.search);guarda();conecta()},
  practica(){o=null;S=M.sala(pref.solo);Liga.asigna(S,M.entra(S,'yo',pref.nombre||'Jugador'),Liga.perfil(pref.nombre||'Jugador').id);BOTS.forEach((n,i)=>M.entra(S,'bot'+i,n,true));if(pref.numsSolo)M.trae(S,'yo','numeros',pref.nums);marcas={};empieza()},
  vuelve(){const d=pendiente();if(d)retoma(d)},
  empieza(){if(o&&red?.estado()!=='junto')return avisa('Espera a recuperar la conexión para empezar.');const f=o?M.esperan(S,p=>red.conectado(p)):[];if(f.length)return avisa(`Falta el OK de ${f.map(j=>j.nombre).join(', ')}.`+(S.fase==='fin'?'':' También puedes quitar a quien no juegue.'));empieza()},
@@ -771,7 +961,7 @@ const ACC={
  modo(d){pref.solo={...pref.solo,modo:d.t};guardaPref();if(S){if(S.ops.modo!==d.t)M.sinOk(S);S.ops.modo=d.t;cambia()}},
  quita(d){const k='q'+d.i;if(seguro!==k){seguro=k;return}seguro='';const j=S.jug[d.i];if(j){if(o?.suplente===j.pid)delete o.suplente;red?.echa(j.pid);M.sale(S,j.pid);cambia()}},
  salir:preguntaSalir,sale(){$('#salida').close();sale()},queda(){$('#salida').close()},
- async copiar(){const u=Espectaculo.enlace(),t=`Vente al bingo. Código de la sala: ${bloques(o.cod)}`;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'Bingo Familiar',text:t,...(u?{url:u}:{})});else{await navigator.clipboard.writeText(u||bloques(o.cod));avisa(u?'Enlace copiado.':'Código copiado.')}}catch(e){if(e?.name!=='AbortError')avisa('No se ha podido copiar. Diles el código: '+o.cod)}},
+ async copiar(){const u=Espectaculo.enlace(),t=`Vente al bingo. ${u?'Abre el enlace privado.':bloques(o.cod)}`;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches)await navigator.share({title:'Bingo Familiar',text:t,...(u?{url:u}:{})});else{await navigator.clipboard.writeText(u||bloques(o.cod));avisa(u?'Enlace copiado.':'Código copiado.')}}catch(e){if(e?.name!=='AbortError')avisa('No se pudo copiar. Usa las seis cifras.')}},
  instalar(){const i=instala;instala=null;i?.prompt()}};
 function marca(n,k){if(!V.bolas.includes(n))return avisa(`El ${n} todavía no ha salido.`);const l=marcas.m[k],i=l.indexOf(n);i<0?l.push(n):l.splice(i,1);if(i<0)nota(700,0,.06,.08,'sine');guarda()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a],[data-n]');if(!b||b.disabled)return;ctx();const d=b.dataset;
@@ -793,3 +983,4 @@ addEventListener('appinstalled',()=>{instala=null;pintar();avisa('Instalado. Ya 
 if(web)navigator.serviceWorker?.register('sw.js').catch(()=>{});
 ponTema();pintar();if(!V&&!o)desdeQR();
 }
+

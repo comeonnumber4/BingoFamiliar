@@ -170,4 +170,5 @@ function invitado(o,{nombre,recibe,cambio,fin,hereda,tarde,pendientes,recibirLig
  const reloj=setInterval(()=>{if(carga){if(Date.now()-oido>6000)return coge();toma()}di();avisa();intenta()},LATIDO);
  const cierra=()=>{cancela();clearInterval(reloj);L.cierra()};
  return{estado,cierra,preparado:()=>!!copia,manda(m){o.q.push([o.sig++,m]);di()},adios(){L.envia(o.par,{t:'g',adios:1});cierra()}}}
-return{sala,anfitrion,invitado,clave}})();
+return{sala,anfitrion,invitado,clave,brokers,mqttWire,randomHex}})();
+

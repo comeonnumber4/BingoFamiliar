@@ -1,8 +1,10 @@
-# Bingo Familiar 2.8 MQTT · Locutor original de la versión 2.5
+# Bingo Familiar 2.9 MQTT · Locutor original de la versión 2.5
 
-Descomprime el ZIP en la carpeta publicada de GitHub Pages. Mantén index.html en la raíz y actualiza todos los archivos. Cierra las pestañas antiguas y comprueba que en el inicio aparezca 2.8. Las salas anteriores ya no sirven.
+Descomprime el ZIP en la carpeta publicada de GitHub Pages. Mantén index.html en la raíz y actualiza todos los archivos. Cierra las pestañas antiguas y comprueba que en el inicio aparezca 2.9. Las salas anteriores ya no sirven.
 
-En Jugar en familia, escribe tu nombre y pulsa Crear sala. En Invitar · QR puedes mostrar el QR, compartir el enlace o copiar la clave. Los invitados pueden abrir el enlace, escanear el QR o pegar la clave en Jugar en familia. Para teclear, usa los ocho bloques de cuatro caracteres, sin guiones. Los seis caracteres del encabezado identifican la sala, pero para entrar hace falta la clave completa. El modo tele usa la misma invitación.
+En Jugar en familia, escribe tu nombre y pulsa Crear sala. Toca el número para copiarlo. Los invitados introducen las seis cifras y eligen jugar o ver la partida en la tele. Antes de aceptar, compara la referencia que aparece en ambos dispositivos por voz o por un canal de confianza. Rechaza las solicitudes desconocidas o con referencias distintas.
+
+El número caduca a los diez minutos o al empezar la partida. Puedes renovarlo en Invitar · QR. El número sirve para solicitar acceso. El navegador intercambia la clave privada de sala de forma cifrada al aceptar. Si compartes el enlace privado o el QR, permiten acceder directamente y siguen siendo válidos aunque renueves el número.
 
 Las salas usan WebSockets seguros y MQTT con EMQX y Mosquitto. Los mensajes de la sala se cifran en el navegador con AES-GCM. La invitación incluye la clave compartida. Cualquiera que la tenga puede leer y enviar mensajes de la partida. Compártela solo con gente de confianza. Los servidores públicos pueden ver metadatos de conexión y no garantizan disponibilidad. No se necesita cuenta. Los dispositivos deben compartir al menos un servidor accesible por los puertos 8084 o 8081. Si no entra, comprueba HTTPS, fecha y hora automáticas, conexión y que la persona con el bombo siga en la sala. Evita que dos móviles creen salas distintas. Si hay una partición de red prolongada, comprueba quién lleva el bombo antes de continuar.
 
