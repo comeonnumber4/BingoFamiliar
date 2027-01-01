@@ -685,3 +685,32 @@ header .atras{white-space:nowrap;padding:0 12px 0 9px;min-height:40px}.atras spa
   .v-juego aside h2{font-size:14px;margin-bottom:3px}
  }
 }
+
+.v-online{overflow-y:auto!important}
+.v-online #app,.v-online #z{height:auto!important;overflow:visible!important}
+.menu.accesoB{display:flex;flex-direction:column;gap:7px;max-width:430px;width:96%;margin:8px auto 28px;padding:8px;max-height:none;overflow:visible}
+.accesoB h2,.accesoB label,.accesoB input,.accesoB button{margin:0;width:100%;min-width:0}
+.accesoB label{display:block;text-align:left;font-size:14px}
+.accesoB input{display:block;font:16px system-ui;padding:9px;user-select:text;-webkit-user-select:text}
+#gruposB,#teclasB,.editaB{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.editaB{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gruposB b{border-radius:7px;padding:4px 0;font:700 17px monospace;text-align:center;background:#7d96bc26;border:1px solid #879ab866}
+#gruposB .activoB{border-color:#edb243}
+#gruposB .listoB{background:#35b59236}
+#cantidadB{font:600 14px system-ui;text-align:center}
+.accesoB button{touch-action:manipulation;min-height:40px;padding:6px 2px}
+#teclasB button{font:bold 19px monospace}
+.editaB button{font-size:14px}
+.accesoB button:disabled{opacity:.52}
+body .claveB,body .invita strong.claveB,body .cod .claveB{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;letter-spacing:0;font:700 clamp(14px,4vw,19px)/1.4 monospace;user-select:all;-webkit-user-select:all;text-align:center}
+body .cod{min-width:0;white-space:normal;height:auto}
+body .invita strong.claveB{font-size:clamp(16px,2.4vw,36px)}
+.v-online .menu.accesoB{background:#121f3a;color:#fff4db;border-radius:16px;min-height:0;gap:4px;padding:12px}
+.v-online .menu.accesoB h2{font-size:23px}
+.accesoB #teclasB,.accesoB #gruposB,.accesoB .editaB{display:flex!important;flex-wrap:wrap;justify-content:space-between;gap:0}
+.accesoB #teclasB button,.accesoB #gruposB b{flex:0 0 24%;width:24%;margin:2px 0}
+.accesoB .editaB button{width:32%;flex:0 0 32%;margin:2px 0}
+.v-online .menu.accesoB button{min-height:39px;padding:5px 1px}
+.v-online .menu.accesoB label{color:#fff4db}
+.v-online .menu.accesoB input{min-height:36px;padding:6px}
+.v-online .menu.accesoB>button{margin:2px 0;flex:none}

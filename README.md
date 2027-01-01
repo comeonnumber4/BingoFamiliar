@@ -1,4 +1,13 @@
-# Bingo Familiar 2.5 - Locutor original
+# Bingo Familiar 2.8 MQTT · Locutor original de la versión 2.5
+
+Descomprime el ZIP en la carpeta publicada de GitHub Pages. Mantén index.html en la raíz y actualiza todos los archivos. Cierra las pestañas antiguas y comprueba que en el inicio aparezca 2.8. Las salas anteriores ya no sirven.
+
+En Jugar en familia, escribe tu nombre y pulsa Crear sala. En Invitar · QR puedes mostrar el QR, compartir el enlace o copiar la clave. Los invitados pueden abrir el enlace, escanear el QR o pegar la clave en Jugar en familia. Para teclear, usa los ocho bloques de cuatro caracteres, sin guiones. Los seis caracteres del encabezado identifican la sala, pero para entrar hace falta la clave completa. El modo tele usa la misma invitación.
+
+Las salas usan WebSockets seguros y MQTT con EMQX y Mosquitto. Los mensajes de la sala se cifran en el navegador con AES-GCM. La invitación incluye la clave compartida. Cualquiera que la tenga puede leer y enviar mensajes de la partida. Compártela solo con gente de confianza. Los servidores públicos pueden ver metadatos de conexión y no garantizan disponibilidad. No se necesita cuenta. Los dispositivos deben compartir al menos un servidor accesible por los puertos 8084 o 8081. Si no entra, comprueba HTTPS, fecha y hora automáticas, conexión y que la persona con el bombo siga en la sala. Evita que dos móviles creen salas distintas. Si hay una partición de red prolongada, comprueba quién lleva el bombo antes de continuar.
+
+## Juego y locución
+
 
 Antes de empezar, abre Locutor y selecciona Original (bromas para adultos). Recupera la bienvenida y las frases de 27 bolas de la primera entrega disponible. Las otras 63 se cantan sin frases. Pulsa la bola para repetir el dicho.
 
@@ -70,7 +79,7 @@ Tres puntos por bingo y uno por línea para cada ganador. Desempate por bingos. 
 Actualiza todos los dispositivos antes de jugar. Pruebas adicionales mediante node pruebas/liga.test.js.
 
 # Bingo Familiar 1.3
-El anfitrión puede abrir Invitar · QR. En la tele se muestra el QR al conectar con la sala. Requiere una dirección HTTP o HTTPS accesible desde los demás dispositivos. Al abrir el archivo local se comparte el código de cinco cifras. El QR se crea sin enviar la dirección a otro servicio.
+El anfitrión puede abrir Invitar · QR. En la tele se muestra el QR al conectar con la sala. Requiere una dirección HTTPS accesible desde los demás dispositivos. Al abrir el archivo local se comparte el código completo de 32 caracteres. El QR se crea sin enviar la dirección a otro servicio.
 La clasificación de la tele muestra hasta seis personas por página y rota cada siete segundos. Al terminar, pulsa Ver cartones premiados y bolas para repasar los resultados.
 Extrae todo el ZIP antes de abrir index.html. Para actualizar la web conserva juntos todos los archivos de la aplicación.
 
@@ -90,7 +99,7 @@ Bingo de 90 bolas para jugar en familia. Cada persona entra desde su móvil u or
 
 ## Jugar
 1. Una persona pulsa **Jugar en familia** y **Crear sala**.
-2. Comparte el enlace o el código de cinco cifras (hasta 20 personas por sala).
+2. Comparte el enlace o el código completo de 32 caracteres (hasta 20 personas por sala).
 3. Cada persona elige en su pantalla cuántos cartones juega, de 1 a 4. Puede cambiarlo antes de cada partida. También puede elegir hasta 6 números por cartón, pedirlos nuevos o quedarse con los mismos.
 4. Quien creó la sala ajusta el ritmo, la modalidad y los premios, y empieza la partida cuando todos han dado su OK.
 
@@ -118,7 +127,7 @@ Settings → Pages → Deploy from a branch → `main`, carpeta `/ (root)`.
 - `temas.js`: los dibujos de cada tema; sus colores están en `estilo.css`.
 - `frases.js`: las frases de cada número y las que pueden soltar los jugadores; se puede editar a mano.
 - `locutor.js`: guion de la presentación, los cantos y el cierre.
-- `red.js`: salas. Usa el servidor público de PeerJS (`0.peerjs.com`) para reenviar los mensajes. Con `?senal=wss://tu-servidor` se puede usar otro.
+- red.js gestiona las salas MQTT, las confirmaciones y el relevo.
 - `juego.js`, `estilo.css`: pantallas.
 - `pruebas/`: `node pruebas/motor.test.js`.
 
