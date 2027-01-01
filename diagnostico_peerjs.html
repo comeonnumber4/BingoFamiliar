@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnóstico PeerJS</title>
+<style>:root{color-scheme:light dark}body{font:17px system-ui;margin:16px}button{font:inherit;padding:12px 20px}pre{white-space:pre-wrap}</style></head><body>
+<h2>Diagnóstico PeerJS</h2><button id="b">Empezar prueba</button><pre id="o"></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const o=document.getElementById('o'),log=t=>o.textContent+=t+'\n';
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+function abrir(){return new Promise((ok,mal)=>{const p=new Peer();const t=setTimeout(()=>{p.destroy();mal('sin respuesta')},12000);
+p.on('open',()=>{clearTimeout(t);ok(p)});p.on('error',e=>{clearTimeout(t);log('   error: '+e.type);mal(e.type)})})}
+async function conectar(soloRele){
+ let a,b;
+ try{a=await abrir();b=await abrir()}catch(e){if(a)a.destroy();return 'FALLA el servidor ('+e+')'}
+ if(soloRele){const c=Object.assign({},a.options.config,{iceTransportPolicy:'relay'});a.options.config=c;b.options.config=c}
+ const r=await new Promise(ok=>{const t=setTimeout(()=>ok('FALLA (se queda conectando)'),15000);
+  a.on('connection',c=>c.on('data',d=>{clearTimeout(t);ok('OK')}));
+  const c=b.connect(a.id);c.on('open',()=>c.send('hola'));b.on('error',e=>{clearTimeout(t);ok('FALLA ('+e.type+')')})});
+ a.destroy();b.destroy();return r}
+document.getElementById('b').onclick=async e=>{e.target.disabled=true;o.textContent='';
+ log(navigator.userAgent+'\n');
+ if(!window.Peer){log('1. Librería PeerJS: NO carga');return}
+ log('1. Librería PeerJS: OK');
+ log('2. Conexión normal: probando...');log('   '+await conectar(false));
+ await espera(1000);
+ log('3. Solo por relé (TURN): probando...');log('   '+await conectar(true));
+ log('\nFin. Haz una captura de esta pantalla.');e.target.disabled=false};
+</script></body></html>
